@@ -1,0 +1,941 @@
+{
+ "id": "act3",
+ "order": 3,
+ "title": "Act III: The Narrowest Point",
+ "subtitle": "Forty worlds, one network, and something that lives wherever you are narrowest.",
+ "next_act": null,
+ "carry": true,
+ "start": "a3_s01_blind",
+ "start_metrics": {
+  "speed": 55,
+  "throughput": 50,
+  "consistency": 55,
+  "availability": 55,
+  "budget": 60,
+  "maintainability": 55,
+  "morale": 60
+ },
+ "start_architecture": {},
+ "components": [
+  {
+   "id": "tracer",
+   "name": "Trace Collector",
+   "tier": "async",
+   "capacity": 0,
+   "blurb": "Follows each request through every service."
+  },
+  {
+   "id": "cell",
+   "name": "Cells",
+   "tier": "app",
+   "capacity": 0,
+   "blurb": "Independent copies of Beacon, each for a slice of worlds."
+  }
+ ],
+ "tactics": [
+  {
+   "id": "hold",
+   "name": "Hold steady",
+   "blurb": "Change nothing this round and watch where it squeezes.",
+   "uses": 4
+  },
+  {
+   "id": "scale",
+   "name": "Scale a tier",
+   "blurb": "Add 40% capacity to one tier. The budget covers this twice.",
+   "uses": 2,
+   "targeted": true
+  },
+  {
+   "id": "reserve",
+   "name": "Deploy the reserve",
+   "blurb": "Throw the pre-provisioned reserve at one tier: +60%.",
+   "uses": 1,
+   "targeted": true,
+   "requires": [
+    "reserve_capacity"
+   ]
+  },
+  {
+   "id": "cells",
+   "name": "Open another cell",
+   "blurb": "Another independent copy of Beacon takes a slice of worlds: every tier +20%.",
+   "uses": 1,
+   "requires": [
+    "cells"
+   ]
+  },
+  {
+   "id": "shed",
+   "name": "Shed low-priority work",
+   "blurb": "Recommendations and analytics wait. Demand drops 20% for the rest of the fight.",
+   "uses": 1,
+   "requires": [
+    "priority_shedding"
+   ]
+  },
+  {
+   "id": "degrade",
+   "name": "Flip expensive features off",
+   "blurb": "Feature flags turn off the heaviest features for two rounds: demand −12%.",
+   "uses": 1,
+   "requires": [
+    "feature_flags"
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "id": "a3_s01_blind",
+   "kind": "dialog",
+   "title": "Flying Blind",
+   "backdrop": "station",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "A year later, Beacon is the trade backbone of forty worlds: four hundred services, nine thousand dashboards, and one problem nobody can find."
+    },
+    {
+     "speaker": "Otto",
+     "text": "Every graph is green. And yet the cargo guilds of Vell say checkout takes forty seconds."
+    },
+    {
+     "speaker": "Dex Tracer",
+     "text": "Dex Tracer, observability corps. Your dashboards measure each service alone. Your users experience all of them at once."
+    }
+   ],
+   "choices": [
+    {
+     "id": "tracing",
+     "text": "Instrument everything with distributed tracing.",
+     "outcome": "Every request now carries a trace ID across every service it touches. The forty-second checkout turns out to be one forgotten retry loop, four services deep.",
+     "effects": {
+      "maintainability": 8,
+      "budget": -8,
+      "speed": 4
+     },
+     "add": {
+      "tracer": 1
+     },
+     "flags": [
+      "tracing"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s02_slo",
+     "faction": "order"
+    },
+    {
+     "id": "dashboards",
+     "text": "Build more dashboards, one per service.",
+     "outcome": "Nine thousand and forty dashboards. Each one green. The guilds still wait forty seconds.",
+     "effects": {
+      "morale": -4,
+      "budget": -3
+     },
+     "add": {},
+     "flags": [
+      "dashboards"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s02_slo",
+     "faction": "neutral"
+    },
+    {
+     "id": "log_everything",
+     "text": "Log every request in full, everywhere.",
+     "outcome": "The logging bill now exceeds the compute bill. Somewhere in four petabytes of logs is the answer.",
+     "effects": {
+      "budget": -12,
+      "speed": -4,
+      "maintainability": 2
+     },
+     "add": {},
+     "flags": [
+      "log_everything"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s02_slo",
+     "faction": "neutral"
+    }
+   ],
+   "concepts": [
+    "distributed_tracing",
+    "observability"
+   ]
+  },
+  {
+   "id": "a3_s02_slo",
+   "kind": "dialog",
+   "title": "What Does 'Up' Mean?",
+   "backdrop": "council",
+   "lines": [
+    {
+     "speaker": "Councillor Ammet",
+     "text": "The Council demands one hundred percent uptime. Not ninety-nine. One hundred."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "One hundred percent means never deploying, never changing, never growing. The Syndicate would love that."
+    },
+    {
+     "speaker": "Dex Tracer",
+     "text": "Pick a target users can actually feel, and treat what's left over as a budget you're allowed to spend."
+    }
+   ],
+   "choices": [
+    {
+     "id": "slo",
+     "text": "Define SLOs and error budgets for each user journey.",
+     "outcome": "Checkout: 99.95%. Search: 99.5%. When a budget runs low, that team slows down and fixes reliability. Arguments become arithmetic.",
+     "effects": {
+      "maintainability": 6,
+      "morale": 6,
+      "availability": 4
+     },
+     "add": {},
+     "flags": [
+      "slo"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s03_leech",
+     "faction": "order"
+    },
+    {
+     "id": "mandate",
+     "text": "Accept the mandate: one hundred percent, no exceptions.",
+     "outcome": "Every deploy now needs a council waiver. Deploys stop. Fixes stop too.",
+     "effects": {
+      "morale": -12,
+      "speed": -5
+     },
+     "add": {},
+     "flags": [
+      "five_nines_mandate"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s03_leech",
+     "faction": "syndicate"
+    },
+    {
+     "id": "no_slo",
+     "text": "No targets. Everyone just does their best.",
+     "outcome": "Every outage becomes an argument about whether it really counts.",
+     "effects": {
+      "morale": 2,
+      "availability": -5
+     },
+     "add": {},
+     "flags": [
+      "no_slo"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s03_leech",
+     "faction": "neutral"
+    }
+   ],
+   "concepts": [
+    "slo_error_budget"
+   ]
+  },
+  {
+   "id": "a3_s03_leech",
+   "kind": "dialog",
+   "title": "The Memory Leech",
+   "backdrop": "syndicate",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "Something is feeding on Beacon. Not the averages, which look fine, but the slowest one percent of requests."
+    },
+    {
+     "speaker": "Memory Leech",
+     "text": "I am the Memory Leech. I live in your p99. Your users meet me once in every hundred requests, and each of your pages makes fifty requests."
+    },
+    {
+     "speaker": "Dex Tracer",
+     "text": "Fan-out multiplies the tail. A page that waits on fifty calls is as slow as the slowest of them."
+    }
+   ],
+   "choices": [
+    {
+     "id": "hedging",
+     "text": "Tight timeouts and hedged requests: if a call is slow, ask a second replica.",
+     "outcome": "The slowest calls get a backup request after 50ms. The tail collapses. The Leech goes hungry.",
+     "effects": {
+      "speed": 10,
+      "budget": -5
+     },
+     "add": {},
+     "flags": [
+      "hedging"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s04_schema",
+     "faction": "order"
+    },
+    {
+     "id": "aggregate",
+     "text": "Cut the fan-out: one aggregate call per page.",
+     "outcome": "Fifty calls become three. Fewer chances to hit the tail, and a new service to maintain.",
+     "effects": {
+      "speed": 8,
+      "maintainability": -4,
+      "throughput": 4
+     },
+     "add": {},
+     "flags": [
+      "aggregate"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s04_schema",
+     "faction": "neutral"
+    },
+    {
+     "id": "nightly_restart",
+     "text": "Restart every service nightly to clear the leak.",
+     "outcome": "Memory resets every night. The leak is still there, waiting for the next evening.",
+     "effects": {
+      "speed": 3,
+      "availability": -4,
+      "morale": -3
+     },
+     "add": {},
+     "flags": [
+      "nightly_restart"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s04_schema",
+     "faction": "syndicate"
+    }
+   ],
+   "concepts": [
+    "tail_latency",
+    "littles_law"
+   ]
+  },
+  {
+   "id": "a3_s04_schema",
+   "kind": "dialog",
+   "title": "Changing the Engine Mid-Flight",
+   "backdrop": "database",
+   "lines": [
+    {
+     "speaker": "Sela Shard",
+     "text": "The manifests table needs a new shape for interstellar customs. It has ten billion rows, and it can never go down."
+    },
+    {
+     "speaker": "Otto",
+     "text": "What if we do it at night? Night somewhere is... day somewhere else. Oh."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Every version of the code that's still running has to keep working through every step."
+    }
+   ],
+   "choices": [
+    {
+     "id": "expand_contract",
+     "text": "Expand, migrate, contract: add the new column, write both, backfill, then switch.",
+     "outcome": "Five small, reversible steps over two weeks. Nobody notices a thing, which is the point.",
+     "effects": {
+      "availability": 6,
+      "maintainability": 4,
+      "speed": -3,
+      "morale": -2
+     },
+     "add": {},
+     "flags": [
+      "expand_contract"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s05_launch",
+     "faction": "order"
+    },
+    {
+     "id": "replay",
+     "text": "Build the new table by replaying the event log.",
+     "outcome": "The event log from Act II pays off: the new table is rebuilt from history, verified, and switched over.",
+     "effects": {
+      "consistency": 6,
+      "maintainability": 6,
+      "budget": -6
+     },
+     "add": {},
+     "flags": [
+      "replay_migration",
+      "expand_contract"
+     ],
+     "requires": [
+      "event_backbone"
+     ],
+     "forbids": [],
+     "next": "a3_s05_launch",
+     "faction": "neutral"
+    },
+    {
+     "id": "big_bang",
+     "text": "One big migration in the maintenance window.",
+     "outcome": "It takes nine hours instead of two. The maintenance window was three.",
+     "effects": {
+      "availability": -10,
+      "speed": 4
+     },
+     "add": {},
+     "flags": [
+      "big_bang_schema"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s05_launch",
+     "faction": "neutral"
+    }
+   ],
+   "concepts": [
+    "expand_contract",
+    "event_sourcing"
+   ]
+  },
+  {
+   "id": "a3_s05_launch",
+   "kind": "dialog",
+   "title": "The Dark Launch",
+   "backdrop": "outpost",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "The Council wants Beacon's new feature, Instant Customs, live in time for the Grand Conjunction."
+    },
+    {
+     "speaker": "Rhea Failover",
+     "text": "We've never run it at real load. Nobody has."
+    },
+    {
+     "speaker": "Dex Tracer",
+     "text": "Then the first real test will be the busiest day in a century. I'd rather it wasn't."
+    }
+   ],
+   "choices": [
+    {
+     "id": "flags",
+     "text": "Ship it dark behind feature flags, then ramp from 1% to 100%.",
+     "outcome": "At 1% a bug appears. Off goes the flag, in seconds, without a deploy. At 100% it's flawless.",
+     "effects": {
+      "availability": 6,
+      "maintainability": -2
+     },
+     "add": {},
+     "flags": [
+      "feature_flags"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s06_blast",
+     "faction": "order"
+    },
+    {
+     "id": "canary",
+     "text": "Canary it in one region for a week first.",
+     "outcome": "Tessaly gets Instant Customs a week early and finds two bugs for everyone else.",
+     "effects": {
+      "availability": 4,
+      "speed": -2
+     },
+     "add": {},
+     "flags": [
+      "canary_cells"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s06_blast",
+     "faction": "neutral"
+    },
+    {
+     "id": "ship_it",
+     "text": "Ship it to everyone at once. It's Conjunction season!",
+     "outcome": "Instant Customs is instantly everywhere, bugs included.",
+     "effects": {
+      "morale": 4,
+      "availability": -8
+     },
+     "add": {},
+     "flags": [
+      "ship_it"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s06_blast",
+     "faction": "syndicate"
+    }
+   ],
+   "concepts": [
+    "feature_flags",
+    "canary_release"
+   ]
+  },
+  {
+   "id": "a3_s06_blast",
+   "kind": "dialog",
+   "title": "Blast Radius",
+   "backdrop": "outage",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "Last week, one malformed manifest crashed every app server on Beacon, across all forty worlds."
+    },
+    {
+     "speaker": "Rhea Failover",
+     "text": "Same request, every server, one after another, as each retry handed it to the next. Beautiful. Horrifying."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "When everything is shared, everything fails together."
+    }
+   ],
+   "choices": [
+    {
+     "id": "cells",
+     "text": "Split Beacon into independent cells, each serving a slice of worlds.",
+     "outcome": "Three complete copies of Beacon, each serving its own worlds. A poison manifest now takes down one cell, not the galaxy.",
+     "effects": {
+      "availability": 12,
+      "budget": -12,
+      "maintainability": -4
+     },
+     "add": {
+      "cell": 3
+     },
+     "flags": [
+      "cells"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s07_shed",
+     "faction": "order"
+    },
+    {
+     "id": "tenant_bulkheads",
+     "text": "Bulkheads per guild: separate pools for the biggest customers.",
+     "outcome": "The largest guilds get their own pools. Smaller ones still share a fate.",
+     "effects": {
+      "availability": 6,
+      "budget": -4
+     },
+     "add": {},
+     "flags": [
+      "bulkheads"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s07_shed",
+     "faction": "neutral"
+    },
+    {
+     "id": "one_big",
+     "text": "Keep one big cluster, and validate inputs harder.",
+     "outcome": "That manifest won't get through again. The next, different one might.",
+     "effects": {
+      "maintainability": 3,
+      "availability": 2
+     },
+     "add": {},
+     "flags": [
+      "one_big"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s07_shed",
+     "faction": "neutral"
+    }
+   ],
+   "concepts": [
+    "cell_architecture",
+    "bulkhead"
+   ]
+  },
+  {
+   "id": "a3_s07_shed",
+   "kind": "dialog",
+   "title": "Who Waits?",
+   "backdrop": "traffic",
+   "lines": [
+    {
+     "speaker": "Dex Tracer",
+     "text": "At the Conjunction we will get more traffic than we can serve. That's not pessimism, it's a forecast."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "So decide now, calmly, who waits. Not at three in the morning."
+    },
+    {
+     "speaker": "Otto",
+     "text": "Can't everybody just wait a little bit?"
+    },
+    {
+     "speaker": "Dex Tracer",
+     "text": "If everybody waits a little, the checkout times out for everybody."
+    }
+   ],
+   "choices": [
+    {
+     "id": "priority",
+     "text": "Priority classes: checkout first, recommendations last; shed from the bottom.",
+     "outcome": "Every request now carries a priority. Under pressure, Beacon drops the least important work first and protects the rest.",
+     "effects": {
+      "availability": 10,
+      "morale": 2
+     },
+     "add": {},
+     "flags": [
+      "priority_shedding"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s08_conway",
+     "faction": "order"
+    },
+    {
+     "id": "queue_all",
+     "text": "Queue everything and drain it as fast as possible.",
+     "outcome": "Nothing is ever dropped. Some of it is delivered after the customer has given up.",
+     "effects": {
+      "availability": 4,
+      "speed": -8
+     },
+     "add": {},
+     "flags": [
+      "queue_all"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s08_conway",
+     "faction": "neutral"
+    },
+    {
+     "id": "autoscale",
+     "text": "Autoscale and trust it.",
+     "outcome": "Capacity follows load, eventually, and costs whatever it costs.",
+     "effects": {
+      "budget": -8,
+      "throughput": 6
+     },
+     "add": {},
+     "flags": [
+      "autoscale"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s08_conway",
+     "faction": "neutral"
+    }
+   ],
+   "concepts": [
+    "load_shedding",
+    "backpressure",
+    "graceful_degradation"
+   ]
+  },
+  {
+   "id": "a3_s08_conway",
+   "kind": "dialog",
+   "title": "The Org Chart Strikes Back",
+   "backdrop": "council",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "Forty teams now work on Beacon. Every change to the shared schema needs twelve approvals and three meetings."
+    },
+    {
+     "speaker": "Otto",
+     "text": "I shipped a one-line fix. It took nineteen days. The line was a comma."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Your architecture and your organisation are the same drawing. Change one and you've changed the other."
+    }
+   ],
+   "choices": [
+    {
+     "id": "ownership",
+     "text": "Teams own their services end to end, and a platform team paves the road.",
+     "outcome": "Each team ships on its own schedule, on shared, well-lit tooling. Otto's next comma takes nine minutes.",
+     "effects": {
+      "maintainability": 10,
+      "morale": 10,
+      "budget": -6
+     },
+     "add": {},
+     "flags": [
+      "ownership"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s09_eve",
+     "faction": "order"
+    },
+    {
+     "id": "board",
+     "text": "A central architecture board approves every change.",
+     "outcome": "Consistency improves. So does the queue outside the board's door.",
+     "effects": {
+      "consistency": 4,
+      "morale": -8,
+      "speed": -4
+     },
+     "add": {},
+     "flags": [
+      "arch_board"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s09_eve",
+     "faction": "neutral"
+    },
+    {
+     "id": "free",
+     "text": "Let every team do whatever it wants.",
+     "outcome": "Forty teams, forty frameworks, eleven message formats. Velocity is spectacular, briefly.",
+     "effects": {
+      "speed": 6,
+      "maintainability": -10
+     },
+     "add": {},
+     "flags": [
+      "free_for_all"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_s09_eve",
+     "faction": "syndicate"
+    }
+   ],
+   "concepts": [
+    "conways_law"
+   ]
+  },
+  {
+   "id": "a3_s09_eve",
+   "kind": "dialog",
+   "title": "The Grand Conjunction",
+   "backdrop": "festival",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "Tomorrow all forty worlds align for the first time in a century, and every one of them will trade at once."
+    },
+    {
+     "speaker": "???",
+     "text": "I am not a server, Architect. I am not a queue. I am wherever you are narrowest. Tomorrow I come for all of it."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Then we'll meet it the way we've met everything else: with what we've built, and with each other."
+    }
+   ],
+   "choices": [
+    {
+     "id": "final_game_day",
+     "text": "Full-scale game day: replay last year's peak at three times the volume.",
+     "outcome": "The rehearsal shows you exactly where Beacon will strain first, and second, and third.",
+     "effects": {
+      "morale": -4,
+      "availability": 6
+     },
+     "add": {},
+     "flags": [
+      "final_game_day"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_boss",
+     "faction": "order"
+    },
+    {
+     "id": "reserve",
+     "text": "Pre-provision a capacity reserve you can throw at any tier.",
+     "outcome": "Expensive idle capacity, standing by. Tomorrow it may be the cheapest thing you ever bought.",
+     "effects": {
+      "budget": -12,
+      "availability": 4
+     },
+     "add": {},
+     "flags": [
+      "reserve_capacity"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_boss",
+     "faction": "neutral"
+    },
+    {
+     "id": "rest",
+     "text": "Send everyone home to sleep.",
+     "outcome": "Tired engineers make worse decisions. Tonight, nobody on the team is tired.",
+     "effects": {
+      "morale": 10
+     },
+     "add": {},
+     "flags": [
+      "rested"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a3_boss",
+     "faction": "neutral"
+    }
+   ],
+   "concepts": [
+    "capacity_planning",
+    "chaos_engineering"
+   ]
+  },
+  {
+   "id": "a3_boss",
+   "kind": "boss",
+   "title": "The Big Bottleneck",
+   "backdrop": "core",
+   "boss": "big_bottleneck",
+   "concepts": [
+    "theory_of_constraints"
+   ],
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "The Conjunction begins. Traffic climbs past every forecast, and keeps climbing."
+    },
+    {
+     "speaker": "???",
+     "text": "There you are. Let me show you your narrowest point."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "It will move each time you widen something, Architect. That's how bottlenecks work. Keep up with it."
+    }
+   ],
+   "on_victory": "a3_end_victory",
+   "on_pyrrhic": "a3_end_pyrrhic",
+   "on_defeat": "a3_end_defeat"
+  },
+  {
+   "id": "a3_end_victory",
+   "kind": "ending",
+   "title": "Ahead of the Narrowest Point",
+   "backdrop": "dawn",
+   "result": "victory",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "Forty worlds trade through the longest night in a century, and every manifest arrives. The Big Bottleneck squeezes, and finds nothing narrow enough to hold."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "You didn't defeat the Bottleneck, Architect. Nobody does. You stayed ahead of it. That is the whole job."
+    },
+    {
+     "speaker": "Otto",
+     "text": "I'm going to frame this graph too. I need a bigger wall."
+    }
+   ],
+   "cliffhanger": [
+    {
+     "speaker": "Narrator",
+     "text": "In the quiet after the Conjunction, Dex's traces show something new: requests that no world sent."
+    },
+    {
+     "speaker": "???",
+     "text": "Did you think I was gone? I only moved. Widen your {weakest} and I will wait in whatever is narrowest next. There is always a narrowest point."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Far beyond the forty worlds, a new kind of traffic is waking: machines that write their own requests, by the billion. The Entropy Syndicate has found a new recruit."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The Great Bottleneck will return."
+    }
+   ],
+   "concepts": []
+  },
+  {
+   "id": "a3_end_pyrrhic",
+   "kind": "ending",
+   "title": "Held, at a Price",
+   "backdrop": "dawn",
+   "result": "pyrrhic",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "Beacon bends through the Conjunction. Some trades wait hours; a few never complete. The worlds grumble, and keep trading."
+    },
+    {
+     "speaker": "Rhea Failover",
+     "text": "We held. I'm not sure how. I'd like to know how before next time."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Read the traces while they're warm. Every squeeze told you something."
+    }
+   ],
+   "cliffhanger": [
+    {
+     "speaker": "Narrator",
+     "text": "As the traffic ebbs, the pressure doesn't leave. It settles, patient, into one place."
+    },
+    {
+     "speaker": "???",
+     "text": "You held me off with your fingertips. Rest them. I'm already sitting in your {weakest}, and I'm in no hurry."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Out past the forty worlds, something new is learning to send requests on its own. The Great Bottleneck will return."
+    }
+   ],
+   "concepts": []
+  },
+  {
+   "id": "a3_end_defeat",
+   "kind": "ending",
+   "title": "The Narrowest Point",
+   "backdrop": "outage",
+   "result": "defeat",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "At the height of the Conjunction, Beacon stops. Not everywhere at once: one tier, then the tiers waiting on it, then the tiers waiting on those."
+    },
+    {
+     "speaker": "Otto",
+     "text": "The graphs aren't a cliff this time. They're a staircase. Going down."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Every architect meets the Bottleneck eventually. The good ones learn its shape and come back."
+    }
+   ],
+   "cliffhanger": [
+    {
+     "speaker": "Narrator",
+     "text": "In the silence of a stalled galaxy, a vast shape settles into the narrowest gap in Beacon, and fits perfectly."
+    },
+    {
+     "speaker": "???",
+     "text": "Your {weakest} was always going to be my door. Come back when you've widened it. I'll find the next one."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Replay any act to change what Beacon becomes. The Great Bottleneck is waiting."
+    }
+   ],
+   "concepts": []
+  }
+ ]
+}

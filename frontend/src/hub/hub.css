@@ -1,0 +1,67 @@
+.hub { position: relative; height: var(--view-h); min-height: 600px; overflow: hidden; background: #140f29; }
+.hub-canvas { position: absolute; inset: 0; }
+/* Vignette ties the 3D scene to the UI and keeps text legible over bright portals. */
+.hub-canvas::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(20 15 41 / 0.75) 0%, transparent 28%, transparent 55%, rgb(20 15 41 / 0.9) 100%),
+    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(10 7 22 / 0.6) 100%);
+}
+.hub-overlay {
+  position: relative; height: 100%; display: grid; grid-template-rows: auto 1fr auto; pointer-events: none;
+  padding: clamp(16px, 4vw, 32px) max(var(--gutter), var(--safe-r)) calc(clamp(16px, 4vw, 32px) + var(--safe-b)) max(var(--gutter), var(--safe-l));
+  max-width: 1440px; margin: 0 auto;
+}
+.hub-head { display: grid; gap: var(--u); max-width: 520px; }
+.hub-head h1 { font-size: var(--t-5); font-stretch: 120%; text-shadow: 0 2px 24px rgb(10 7 22 / 0.8); }
+.hub-head p { color: var(--dim); text-shadow: 0 1px 12px rgb(10 7 22 / 0.9); }
+
+.bays { grid-row: 3; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 20px); }
+.bays li { display: flex; }
+.bay {
+  --c: var(--order);
+  pointer-events: auto; width: 100%; text-align: left; cursor: pointer; display: grid; gap: 6px; align-content: start;
+  padding: clamp(14px, 2vw, 20px); border-radius: var(--r-panel);
+  border: 1px solid rgb(77 67 132 / 0.7); border-top: 3px solid var(--c);
+  background: rgb(31 25 58 / 0.94);
+  box-shadow: var(--edge), var(--lift-2);
+  transition: transform 220ms var(--ease-spring), background 180ms, box-shadow 220ms var(--ease-out), border-color 180ms;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bay { background: rgb(31 25 58 / 0.66); backdrop-filter: blur(12px) saturate(130%); }
+}
+.bay[aria-current="true"] {
+  transform: translateY(-6px); background: rgb(53 43 94 / 0.86); border-color: color-mix(in srgb, var(--c) 45%, transparent);
+  box-shadow: var(--edge), var(--lift-3), 0 -10px 40px -16px var(--c);
+}
+.bay:active { transform: translateY(-2px) scale(0.99); }
+.bay-kind { color: var(--c); font-weight: 700; font-size: var(--t-0); }
+.bay-name { font-family: var(--display); font-size: var(--t-2); font-weight: 700; line-height: 1.15; }
+.bay-pitch { color: var(--dim); font-size: var(--t-0); }
+.bay-progress { margin-top: var(--u); font-size: var(--t-0); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.bay-progress::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); flex: none; }
+
+/* Tablets in portrait and short laptop windows: scene shrinks, cards stay in a row. */
+@media (max-width: 1024px) and (min-width: 721px) {
+  .bay-pitch { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+}
+@media (max-height: 640px) and (min-width: 721px) {
+  .hub { min-height: 520px; }
+  .bay-pitch { display: none; }
+}
+
+/* Phones: scene on top, then a swipeable row of bays. */
+@media (max-width: 720px) {
+  .hub { height: auto; min-height: var(--view-h); display: flex; flex-direction: column; }
+  .hub-canvas { position: relative; flex: 1 0 clamp(280px, 70vw, 420px); order: 1; }
+  .hub-overlay { display: contents; }
+  .hub-head { order: 0; padding: 16px max(var(--gutter), var(--safe-r)) 0 max(var(--gutter), var(--safe-l)); position: relative; z-index: 1; margin-bottom: -40px; }
+  .bays {
+    order: 2; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+    padding: 4px var(--gutter) calc(var(--gutter) + var(--safe-b)); margin-top: -36px; position: relative; z-index: 1;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  .bays::-webkit-scrollbar { display: none; }
+  .bays li { flex: 0 0 min(82vw, 340px); scroll-snap-align: start; }
+  .bay[aria-current="true"] { transform: none; }
+}

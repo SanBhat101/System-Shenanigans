@@ -1,0 +1,1160 @@
+{
+ "id": "act1",
+ "order": 1,
+ "title": "Act I: Cold Start",
+ "subtitle": "One server. Forty worlds. Something stirring in the queues.",
+ "next_act": "act2",
+ "start": "s01_cold_start",
+ "start_metrics": {
+  "speed": 50,
+  "throughput": 40,
+  "consistency": 60,
+  "availability": 45,
+  "budget": 70,
+  "maintainability": 55,
+  "morale": 60
+ },
+ "start_architecture": {
+  "app": 1,
+  "db": 1
+ },
+ "components": [
+  {
+   "id": "rate_limiter",
+   "name": "Rate Limiter",
+   "tier": "edge",
+   "capacity": 0,
+   "blurb": "Token bucket per API key. Says no politely."
+  },
+  {
+   "id": "lb",
+   "name": "Load Balancer",
+   "tier": "edge",
+   "capacity": 0,
+   "blurb": "Spreads requests across app servers."
+  },
+  {
+   "id": "app",
+   "name": "App Server",
+   "tier": "app",
+   "capacity": 450,
+   "blurb": "Runs Beacon. ~450 req/s each."
+  },
+  {
+   "id": "cache",
+   "name": "Cache",
+   "tier": "cache",
+   "capacity": 0,
+   "blurb": "In-memory key/value. Fast, forgetful."
+  },
+  {
+   "id": "db",
+   "name": "Primary DB",
+   "tier": "data",
+   "capacity": 420,
+   "blurb": "Source of truth. Every write lands here."
+  },
+  {
+   "id": "replica",
+   "name": "Read Replica",
+   "tier": "data",
+   "capacity": 300,
+   "blurb": "Copies the primary, a little late."
+  },
+  {
+   "id": "warehouse",
+   "name": "Warehouse",
+   "tier": "data",
+   "capacity": 0,
+   "blurb": "Analytics copy, refreshed nightly."
+  },
+  {
+   "id": "queue",
+   "name": "Message Queue",
+   "tier": "async",
+   "capacity": 0,
+   "blurb": "Accept now, process soon."
+  },
+  {
+   "id": "workers",
+   "name": "Workers",
+   "tier": "async",
+   "capacity": 380,
+   "blurb": "Drain the queue. ~380 msg/s each."
+  },
+  {
+   "id": "dlq",
+   "name": "Dead-Letter Queue",
+   "tier": "async",
+   "capacity": 0,
+   "blurb": "Where poison messages go to be examined."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01_cold_start",
+   "kind": "dialog",
+   "title": "A Relay Under a Desk",
+   "backdrop": "outpost",
+   "concepts": [
+    "monolith",
+    "microservices",
+    "modular_monolith"
+   ],
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "The Meridian Expanse. Forty worlds, nine hundred moons, and one fragile relay called BEACON carrying every message between them."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "It runs on a single server under a desk on Outpost Kel. The desk belongs to you."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "I am Vera Quorum, of the Order of the Steady State. We keep systems healthy so that people can forget systems exist."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "The Entropy Syndicate wants Beacon to fail. Outages sell their 'emergency consultancy.' And beneath them, something older waits for any system to choke."
+    },
+    {
+     "speaker": "Otto",
+     "text": "Hi! I'm Otto, your monitoring daemon. I watch graphs. Currently the graph is one dot. It's a nice dot."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Launch is tomorrow. How will you shape Beacon?"
+    }
+   ],
+   "choices": [
+    {
+     "id": "ship_monolith",
+     "text": "Ship the monolith tonight. Users first, architecture later.",
+     "outcome": "Beacon launches on time. The codebase is one big room with no walls, and everyone is happy, for now.",
+     "effects": {
+      "morale": 10,
+      "budget": 5,
+      "maintainability": -12
+     },
+     "flags": [
+      "monolith"
+     ],
+     "next": "s02_first_wave"
+    },
+    {
+     "id": "microservices",
+     "text": "Split Beacon into twelve microservices before launch.",
+     "outcome": "Twelve services, twelve pipelines, a team of four. Launch slips a week. Half the bugs are now network calls.",
+     "effects": {
+      "morale": -15,
+      "budget": -15,
+      "maintainability": 5,
+      "availability": -5,
+      "speed": -5
+     },
+     "flags": [
+      "microservices"
+     ],
+     "next": "s02_first_wave"
+    },
+    {
+     "id": "modular",
+     "text": "A modular monolith: one deployable, with clean internal boundaries.",
+     "outcome": "One thing to deploy, but the rooms have doors. Later you could split it along those seams.",
+     "effects": {
+      "maintainability": 10,
+      "budget": -5
+     },
+     "flags": [
+      "modular"
+     ],
+     "faction": "order",
+     "next": "s02_first_wave"
+    }
+   ]
+  },
+  {
+   "id": "s02_first_wave",
+   "kind": "dialog",
+   "title": "The First Wave",
+   "backdrop": "traffic",
+   "concepts": [
+    "vertical_scaling",
+    "horizontal_scaling",
+    "load_balancer",
+    "single_point_of_failure",
+    "profiling"
+   ],
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "Three moons discover Beacon on the same afternoon."
+    },
+    {
+     "speaker": "Otto",
+     "text": "CPU at ninety-seven percent! The dot has become a line and the line is going UP. Is UP good? It feels bad."
+    },
+    {
+     "speaker": "Rhea Failover",
+     "text": "Rhea Failover, ops pilot. I've flown worse, but not much worse. You need capacity, and you need it before the dinner rush on Tessaly."
+    }
+   ],
+   "choices": [
+    {
+     "id": "vertical",
+     "text": "Buy the biggest box in the quadrant (scale up).",
+     "outcome": "Twice the cores, twice the memory, one machine. If it dies, Beacon dies with it.",
+     "effects": {
+      "budget": -15,
+      "throughput": 15,
+      "availability": -5
+     },
+     "flags": [
+      "big_box"
+     ],
+     "next": "s03_tempter"
+    },
+    {
+     "id": "horizontal",
+     "text": "Add a second app server behind a load balancer (scale out).",
+     "outcome": "Two servers share the load. Then the support tickets start: 'Why do I keep getting logged out?'",
+     "effects": {
+      "budget": -10,
+      "throughput": 12,
+      "availability": 15
+     },
+     "add": {
+      "app": 1,
+      "lb": 1
+     },
+     "flags": [
+      "horizontal"
+     ],
+     "faction": "order",
+     "next": "s02b_sessions"
+    },
+    {
+     "id": "profile",
+     "text": "Profile first. Find out what's actually hot.",
+     "outcome": "A flame graph shows a JSON serializer eating 40% of CPU. One afternoon of fixes buys real headroom.",
+     "effects": {
+      "morale": -5,
+      "throughput": 6,
+      "speed": 10
+     },
+     "flags": [
+      "profiled"
+     ],
+     "next": "s03_tempter"
+    }
+   ]
+  },
+  {
+   "id": "s02b_sessions",
+   "kind": "dialog",
+   "title": "The Vanishing Sessions",
+   "backdrop": "traffic",
+   "concepts": [
+    "stateless_services",
+    "session_store"
+   ],
+   "lines": [
+    {
+     "speaker": "Otto",
+     "text": "Users log in on server A. Their next request lands on server B. Server B has never heard of them. Server B is very confused."
+    },
+    {
+     "speaker": "Rhea Failover",
+     "text": "The sessions live in each server's memory. We scaled the servers but not the memory of who's who."
+    }
+   ],
+   "choices": [
+    {
+     "id": "sticky",
+     "text": "Turn on sticky sessions at the load balancer.",
+     "outcome": "Each user sticks to one server. It works, until a server dies and takes everyone stuck to it.",
+     "effects": {
+      "availability": -5,
+      "speed": 5
+     },
+     "flags": [
+      "sticky"
+     ],
+     "next": "s03_tempter"
+    },
+    {
+     "id": "shared_store",
+     "text": "Move sessions to a shared store and make app servers stateless.",
+     "outcome": "Any server can answer any request. You can add or kill servers freely now.",
+     "effects": {
+      "maintainability": 10,
+      "availability": 10,
+      "budget": -5
+     },
+     "flags": [
+      "stateless"
+     ],
+     "faction": "order",
+     "next": "s03_tempter"
+    },
+    {
+     "id": "tokens",
+     "text": "Signed tokens: let the client carry its own session.",
+     "outcome": "No server-side lookup at all. Revoking a stolen token before it expires, though, is now your problem.",
+     "effects": {
+      "speed": 5,
+      "consistency": -5
+     },
+     "flags": [
+      "stateless",
+      "token_sessions"
+     ],
+     "next": "s03_tempter"
+    }
+   ]
+  },
+  {
+   "id": "s03_tempter",
+   "kind": "dialog",
+   "title": "Lord N+1 Offers a Gift",
+   "backdrop": "syndicate",
+   "concepts": [
+    "n_plus_one",
+    "batching"
+   ],
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "A figure in a cloak of nested loops steps out of the build logs."
+    },
+    {
+     "speaker": "Lord N+1",
+     "text": "Architect. Your dashboard is late. Take my Lazy-Load Amulet. Just write `for message in messages: message.sender.name` and the data simply... appears."
+    },
+    {
+     "speaker": "Otto",
+     "text": "That's one query for the list and then one more query per message. A hundred messages, a hundred and one queries. I'm counting. I'm always counting."
+    },
+    {
+     "speaker": "Lord N+1",
+     "text": "Counting is for people with time. You have a deadline."
+    }
+   ],
+   "choices": [
+    {
+     "id": "accept_amulet",
+     "text": "Take the amulet. Ship the dashboard today.",
+     "outcome": "The dashboard ships by lunch. The database quietly starts doing three times the work.",
+     "effects": {
+      "morale": 10,
+      "speed": -15
+     },
+     "flags": [
+      "n_plus_one"
+     ],
+     "faction": "syndicate",
+     "next": "s04_slow_query"
+    },
+    {
+     "id": "eager",
+     "text": "Refuse. Eager-load the senders with one JOIN.",
+     "outcome": "Two queries instead of a hundred and one. Lord N+1 hisses and dissolves into a stack trace.",
+     "effects": {
+      "speed": 10,
+      "maintainability": 5,
+      "morale": -5
+     },
+     "flags": [
+      "eager"
+     ],
+     "faction": "order",
+     "next": "s04_slow_query"
+    },
+    {
+     "id": "loader",
+     "text": "Take it, but wrap it in a per-request batching loader.",
+     "outcome": "The lazy calls get collected and fired as one batch. Clever, and one more abstraction to explain to new hires.",
+     "effects": {
+      "speed": 6,
+      "maintainability": -5
+     },
+     "flags": [
+      "n_plus_one",
+      "eager"
+     ],
+     "next": "s04_slow_query"
+    }
+   ]
+  },
+  {
+   "id": "s04_slow_query",
+   "kind": "dialog",
+   "title": "The Star-Chart Archive",
+   "backdrop": "database",
+   "concepts": [
+    "db_indexing",
+    "denormalization"
+   ],
+   "lines": [
+    {
+     "speaker": "Otto",
+     "text": "The 'messages for this world' query reads all eleven million rows to find forty-two. Every time. It's like searching every drawer in the station for your socks."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "The database is the heart of Beacon. Every shortcut taken here is repaid with interest."
+    }
+   ],
+   "choices": [
+    {
+     "id": "index",
+     "text": "Add a composite index on (world_id, sent_at).",
+     "outcome": "From 1.4 seconds to 3 milliseconds. Writes got a hair slower; the index has to be kept up to date too.",
+     "effects": {
+      "speed": 15,
+      "throughput": 5
+     },
+     "flags": [
+      "db_index"
+     ],
+     "faction": "order",
+     "next": "s05_reads"
+    },
+    {
+     "id": "denormalize",
+     "text": "Denormalize: copy the hot fields into one wide table.",
+     "outcome": "Reads fly. But the sender's name now lives in four places, and they don't always agree.",
+     "effects": {
+      "speed": 10,
+      "consistency": -10,
+      "maintainability": -5
+     },
+     "flags": [
+      "denormalized"
+     ],
+     "next": "s05_reads"
+    },
+    {
+     "id": "bigger_db",
+     "text": "Upgrade to a bigger database machine.",
+     "outcome": "The full scan is faster now because the machine is faster. It's still a full scan.",
+     "effects": {
+      "budget": -20,
+      "speed": 5
+     },
+     "flags": [
+      "big_db"
+     ],
+     "next": "s05_reads"
+    }
+   ]
+  },
+  {
+   "id": "s05_reads",
+   "kind": "dialog",
+   "title": "Forty Thousand Identical Questions",
+   "backdrop": "traffic",
+   "concepts": [
+    "caching",
+    "write_strategies",
+    "read_replicas"
+   ],
+   "lines": [
+    {
+     "speaker": "Otto",
+     "text": "Eighty percent of all traffic is people asking 'where is my parcel?' about the same few thousand parcels, over and over."
+    },
+    {
+     "speaker": "Rhea Failover",
+     "text": "Every one of those questions walks all the way to the primary database. We could stop that."
+    }
+   ],
+   "choices": [
+    {
+     "id": "cache_aside",
+     "text": "Cache-aside in an in-memory cache with a 5-minute TTL.",
+     "outcome": "Reads check the cache first and only miss through to the database. Response times drop like a stone.",
+     "effects": {
+      "speed": 20,
+      "throughput": 12,
+      "consistency": -10,
+      "budget": -5
+     },
+     "add": {
+      "cache": 1
+     },
+     "flags": [
+      "cache",
+      "cache_aside"
+     ],
+     "next": "s06_stale"
+    },
+    {
+     "id": "write_through",
+     "text": "Write-through: every write updates the cache too.",
+     "outcome": "The cache is always warm and mostly correct. Writes take a little longer because they do twice the work.",
+     "effects": {
+      "speed": 15,
+      "throughput": 10,
+      "maintainability": -5,
+      "budget": -10
+     },
+     "add": {
+      "cache": 1
+     },
+     "flags": [
+      "cache",
+      "write_through"
+     ],
+     "faction": "order",
+     "next": "s06_stale"
+    },
+    {
+     "id": "replicas",
+     "text": "Skip caching. Add two read replicas instead.",
+     "outcome": "Reads spread across copies of the database. They're a few hundred milliseconds behind the primary, usually.",
+     "effects": {
+      "budget": -15,
+      "throughput": 10,
+      "consistency": -5,
+      "availability": 5
+     },
+     "add": {
+      "replica": 2
+     },
+     "flags": [
+      "early_replicas"
+     ],
+     "next": "s07_reports"
+    }
+   ]
+  },
+  {
+   "id": "s06_stale",
+   "kind": "dialog",
+   "title": "Delivered (Not Delivered)",
+   "backdrop": "database",
+   "concepts": [
+    "cache_invalidation",
+    "eventual_consistency"
+   ],
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "A courier on Tessaly receives an angry call. The app says DELIVERED. The parcel is still in orbit."
+    },
+    {
+     "speaker": "Otto",
+     "text": "The database knows the truth. The cache remembers a lie from four minutes ago. There are only two hard things in computer science and this is one of them."
+    }
+   ],
+   "choices": [
+    {
+     "id": "short_ttl",
+     "text": "Cut the TTL to 10 seconds.",
+     "outcome": "Staleness shrinks to ten seconds. The cache misses far more often, and the database feels it.",
+     "effects": {
+      "consistency": 10,
+      "throughput": -10
+     },
+     "flags": [
+      "short_ttl"
+     ],
+     "next": "s07_reports"
+    },
+    {
+     "id": "invalidate",
+     "text": "Invalidate the key on every write (delete, don't update).",
+     "outcome": "Writes delete the cached entry; the next read refills it fresh. Precise, as long as nobody forgets a code path.",
+     "effects": {
+      "consistency": 15,
+      "maintainability": -5
+     },
+     "flags": [
+      "invalidate_on_write"
+     ],
+     "faction": "order",
+     "next": "s07_reports"
+    },
+    {
+     "id": "eventual",
+     "text": "Embrace it. Show 'updated 2 min ago' in the UI.",
+     "outcome": "Honest about lag instead of hiding it. Most users are fine with that, and the courier on Tessaly is less fine.",
+     "effects": {
+      "consistency": -5,
+      "morale": 5,
+      "speed": 5
+     },
+     "flags": [
+      "eventual"
+     ],
+     "next": "s07_reports"
+    }
+   ]
+  },
+  {
+   "id": "s07_reports",
+   "kind": "dialog",
+   "title": "The Council Wants Numbers",
+   "backdrop": "council",
+   "concepts": [
+    "read_replicas",
+    "replication_lag",
+    "etl_warehouse"
+   ],
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "The Council of Forty Worlds demands quarterly reports: every message, grouped by world, by hour, by courier."
+    },
+    {
+     "speaker": "Otto",
+     "text": "The report query is enormous. When it runs, the primary database stops answering everyone else. I watched it happen. I'm still upset."
+    }
+   ],
+   "choices": [
+    {
+     "id": "replica_reports",
+     "text": "Route reports to a read replica.",
+     "outcome": "The primary is spared. Reports are a few seconds behind, which the Council never notices.",
+     "effects": {
+      "budget": -10,
+      "consistency": -5,
+      "availability": 5
+     },
+     "add": {
+      "replica": 1
+     },
+     "flags": [
+      "reports_on_replica"
+     ],
+     "next": "s08_bulk"
+    },
+    {
+     "id": "warehouse",
+     "text": "Nightly ETL into a separate analytics warehouse.",
+     "outcome": "Analytics lives in its own world now. Yesterday's numbers, delivered fast, without touching production.",
+     "effects": {
+      "budget": -15,
+      "maintainability": 10
+     },
+     "add": {
+      "warehouse": 1
+     },
+     "flags": [
+      "warehouse"
+     ],
+     "faction": "order",
+     "next": "s08_bulk"
+    },
+    {
+     "id": "nightly",
+     "text": "Run them on the primary at midnight, when traffic is low.",
+     "outcome": "Free, simple, done. Nobody will be online at midnight. Probably.",
+     "effects": {
+      "budget": 5
+     },
+     "flags": [
+      "nightly_reports"
+     ],
+     "next": "s08_bulk"
+    }
+   ]
+  },
+  {
+   "id": "s08_bulk",
+   "kind": "dialog",
+   "title": "Fifty Thousand Manifests",
+   "backdrop": "traffic",
+   "concepts": [
+    "message_queue",
+    "backpressure",
+    "batching"
+   ],
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "The Guild of Couriers uploads fifty thousand shipping manifests at once, every hour on the hour."
+    },
+    {
+     "speaker": "Rhea Failover",
+     "text": "The API tries to process each one while the Guild waits on the line. Requests pile up, time out, and the Guild retries, which makes the pile bigger."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Not every task must be finished while the caller waits. Some only need to be accepted."
+    }
+   ],
+   "choices": [
+    {
+     "id": "queue",
+     "text": "Put a message queue in front and let workers drain it.",
+     "outcome": "The API answers '202 Accepted' in milliseconds. Workers chew through the backlog at their own pace.",
+     "effects": {
+      "throughput": 15,
+      "speed": 5,
+      "maintainability": -5,
+      "budget": -10
+     },
+     "add": {
+      "queue": 1,
+      "workers": 2
+     },
+     "flags": [
+      "queue"
+     ],
+     "faction": "order",
+     "next": "s09_poison"
+    },
+    {
+     "id": "timeouts",
+     "text": "Raise every timeout to 120 seconds.",
+     "outcome": "Fewer timeouts, more stuck connections. The servers spend their time holding open doors.",
+     "effects": {
+      "availability": -15,
+      "morale": -5
+     },
+     "flags": [
+      "long_timeouts"
+     ],
+     "faction": "syndicate",
+     "next": "s10_rate"
+    },
+    {
+     "id": "batch",
+     "text": "Accept bulk uploads as batches and insert them in chunks.",
+     "outcome": "One request, one transaction per thousand rows. Much cheaper. Still synchronous, though.",
+     "effects": {
+      "throughput": 10,
+      "speed": -5
+     },
+     "flags": [
+      "batch"
+     ],
+     "next": "s10_rate"
+    }
+   ]
+  },
+  {
+   "id": "s09_poison",
+   "kind": "dialog",
+   "title": "The Message That Wouldn't Die",
+   "backdrop": "queue",
+   "concepts": [
+    "dead_letter_queue",
+    "retries_backoff"
+   ],
+   "lines": [
+    {
+     "speaker": "Otto",
+     "text": "One manifest has a negative weight. The worker crashes. The queue redelivers it. The worker crashes. The queue redelivers it. I've seen this four thousand times now."
+    },
+    {
+     "speaker": "Rhea Failover",
+     "text": "Everything behind it is stuck. One bad message is starving the whole line."
+    }
+   ],
+   "choices": [
+    {
+     "id": "dlq",
+     "text": "Cap retries at 5 with backoff, then park failures in a dead-letter queue.",
+     "outcome": "The poison message gets set aside for a human to inspect. The line moves again.",
+     "effects": {
+      "availability": 10,
+      "maintainability": 5
+     },
+     "add": {
+      "dlq": 1
+     },
+     "flags": [
+      "dlq"
+     ],
+     "faction": "order",
+     "next": "s09b_dupes"
+    },
+    {
+     "id": "retry_forever",
+     "text": "Retry forever. It'll go through eventually.",
+     "outcome": "It will not go through eventually. Your workers now spend most of their time crashing.",
+     "effects": {
+      "availability": -10
+     },
+     "flags": [
+      "poison_loop"
+     ],
+     "faction": "syndicate",
+     "next": "s09b_dupes"
+    },
+    {
+     "id": "drop",
+     "text": "Catch every error and drop bad messages silently.",
+     "outcome": "The queue drains beautifully. Some couriers' manifests just... never arrive. Nobody knows which.",
+     "effects": {
+      "consistency": -15,
+      "morale": 5
+     },
+     "flags": [
+      "silent_drop"
+     ],
+     "next": "s09b_dupes"
+    }
+   ]
+  },
+  {
+   "id": "s09b_dupes",
+   "kind": "dialog",
+   "title": "Delivered Twice",
+   "backdrop": "queue",
+   "concepts": [
+    "idempotency",
+    "delivery_semantics"
+   ],
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "A worker finishes a manifest, then crashes before telling the queue it's done. The queue, doing its job, hands the manifest to another worker."
+    },
+    {
+     "speaker": "Otto",
+     "text": "The courier on Tessaly was paid twice. She is now much happier than before."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "The queue promises 'at least once.' Make the work safe to repeat."
+    }
+   ],
+   "choices": [
+    {
+     "id": "idempotency",
+     "text": "Idempotency keys: workers record which manifest IDs they've already processed.",
+     "outcome": "The second delivery sees the key and does nothing. Repeats are now harmless.",
+     "effects": {
+      "consistency": 15
+     },
+     "flags": [
+      "idempotent"
+     ],
+     "faction": "order",
+     "next": "s10_rate"
+    },
+    {
+     "id": "vendor",
+     "text": "Buy the Syndicate's 'Exactly-Once Guarantee™' middleware.",
+     "outcome": "It's at-least-once delivery with a deduplication table and a large invoice. You're locked in now.",
+     "effects": {
+      "budget": -20,
+      "speed": -10,
+      "consistency": 5
+     },
+     "flags": [
+      "vendor_lockin"
+     ],
+     "faction": "syndicate",
+     "next": "s10_rate"
+    },
+    {
+     "id": "ignore",
+     "text": "Duplicates are rare. Ship it.",
+     "outcome": "Rare times millions of messages is not rare.",
+     "effects": {
+      "consistency": -10
+     },
+     "flags": [
+      "dupes"
+     ],
+     "next": "s10_rate"
+    }
+   ]
+  },
+  {
+   "id": "s10_rate",
+   "kind": "dialog",
+   "title": "The Swarm",
+   "backdrop": "syndicate",
+   "concepts": [
+    "rate_limiting",
+    "autoscaling"
+   ],
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "The Entropy Syndicate unleashes a swarm of scraper bots, millions of tiny requests from a thousand rented moons."
+    },
+    {
+     "speaker": "Otto",
+     "text": "Thirty-five percent of all traffic is now bots asking for the same page every 40 milliseconds. They don't even say please."
+    }
+   ],
+   "choices": [
+    {
+     "id": "rate_limit",
+     "text": "Token-bucket rate limiting at the edge, per API key.",
+     "outcome": "Each key gets a steady allowance. Bots hit the limit and receive 429s; real users never notice.",
+     "effects": {
+      "availability": 10,
+      "budget": -5
+     },
+     "add": {
+      "rate_limiter": 1
+     },
+     "flags": [
+      "rate_limit"
+     ],
+     "faction": "order",
+     "next": "s11_eve"
+    },
+    {
+     "id": "autoscale",
+     "text": "Autoscale and absorb it all.",
+     "outcome": "More servers spin up automatically. The bots are served beautifully. Your bill is now a war crime.",
+     "effects": {
+      "budget": -20,
+      "throughput": 10,
+      "availability": 5
+     },
+     "flags": [
+      "autoscale"
+     ],
+     "next": "s11_eve"
+    },
+    {
+     "id": "blocklist",
+     "text": "Hand-maintain an IP blocklist.",
+     "outcome": "You block a thousand addresses. The swarm rents a thousand new ones before lunch.",
+     "effects": {
+      "morale": -10,
+      "maintainability": -10
+     },
+     "flags": [
+      "blocklist"
+     ],
+     "next": "s11_eve"
+    }
+   ]
+  },
+  {
+   "id": "s11_eve",
+   "kind": "dialog",
+   "title": "Eve of the Uplink Festival",
+   "backdrop": "festival",
+   "concepts": [
+    "thundering_herd",
+    "ttl_jitter",
+    "request_coalescing"
+   ],
+   "lines": [
+    {
+     "speaker": "Rhea Failover",
+     "text": "Tomorrow is the Uplink Festival. Every world sends greetings at the stroke of midnight. Traffic will be the highest Beacon has ever seen."
+    },
+    {
+     "speaker": "Otto",
+     "text": "Also, fun fact: every cache key we set at launch has the same expiry time. Which is... also midnight. Is that a fun fact? It stopped feeling fun halfway through."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "The Syndicate has a name for what happens when every client rushes the database at once. The Thundering Herd. It rides at midnight."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "You have time for one more preparation. Choose with the whole system in mind."
+    }
+   ],
+   "choices": [
+    {
+     "id": "herd_shield",
+     "text": "Add TTL jitter and request coalescing (single-flight).",
+     "outcome": "Keys now expire at scattered times, and when one does, only one request goes to refill it while the rest wait.",
+     "effects": {
+      "maintainability": 5
+     },
+     "requires": [
+      "cache"
+     ],
+     "flags": [
+      "herd_shield"
+     ],
+     "faction": "order",
+     "next": "boss_herd"
+    },
+    {
+     "id": "prewarm",
+     "text": "Pre-warm the cache right before midnight.",
+     "outcome": "A script will load the hottest keys at 23:55. The rest are on their own.",
+     "effects": {},
+     "requires": [
+      "cache"
+     ],
+     "flags": [
+      "prewarm"
+     ],
+     "next": "boss_herd"
+    },
+    {
+     "id": "autoscale_night",
+     "text": "Turn on autoscaling for the night.",
+     "outcome": "App servers will multiply as traffic grows. Whether the database can keep up is another question.",
+     "effects": {
+      "budget": -15
+     },
+     "forbids": [
+      "autoscale"
+     ],
+     "flags": [
+      "autoscale"
+     ],
+     "next": "boss_herd"
+    },
+    {
+     "id": "one_more_replica",
+     "text": "One more read replica, just in case.",
+     "outcome": "Another copy of the database stands ready for reads. Writes still all go to one place.",
+     "effects": {
+      "budget": -10
+     },
+     "add": {
+      "replica": 1
+     },
+     "next": "boss_herd"
+    }
+   ]
+  },
+  {
+   "id": "boss_herd",
+   "kind": "boss",
+   "title": "The Thundering Herd",
+   "backdrop": "boss",
+   "boss": "thundering_herd",
+   "concepts": [
+    "thundering_herd",
+    "capacity_planning"
+   ],
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "23:59:57. The Festival begins. Forty worlds press SEND."
+    },
+    {
+     "speaker": "The Herd",
+     "text": "WE ARE MANY. WE ARE IMPATIENT. WE ALL WANT THE SAME KEY AT THE SAME MOMENT."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Your architecture is your armor now. Every choice you made is about to be tested."
+    }
+   ],
+   "on_victory": "end_victory",
+   "on_pyrrhic": "end_pyrrhic",
+   "on_defeat": "end_defeat"
+  },
+  {
+   "id": "end_victory",
+   "kind": "ending",
+   "title": "The Steady State Holds",
+   "backdrop": "dawn",
+   "result": "victory",
+   "concepts": [],
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "The Herd breaks against Beacon like surf against a seawall. Every greeting arrives. Forty worlds never know how close it came."
+    },
+    {
+     "speaker": "Otto",
+     "text": "All graphs green! I'm going to frame this one."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Well flown, Architect. But winning a night is not the same as winning the war."
+    }
+   ],
+   "cliffhanger": [
+    {
+     "speaker": "Narrator",
+     "text": "Far below the relay, in the oldest logs, something wakes from a long sleep. It has watched the whole battle."
+    },
+    {
+     "speaker": "???",
+     "text": "Such a pretty system. Every system has a narrowest point. I have already found yours: your {weakest}."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The Big Bottleneck stirs. Act II: Partition Lines."
+    }
+   ]
+  },
+  {
+   "id": "end_pyrrhic",
+   "kind": "ending",
+   "title": "Bent, Not Broken",
+   "backdrop": "dawn",
+   "result": "pyrrhic",
+   "concepts": [],
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "Beacon survives the night, barely. Some greetings arrive hours late; some never arrive. The Syndicate's consultants are already sending invoices."
+    },
+    {
+     "speaker": "Rhea Failover",
+     "text": "We held. Don't ask me to do that again with this architecture."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "A survived disaster is a free lesson. Read the graphs while they're still warm."
+    }
+   ],
+   "cliffhanger": [
+    {
+     "speaker": "Narrator",
+     "text": "In the cooling server room, one dashboard stays red long after the others recover."
+    },
+    {
+     "speaker": "???",
+     "text": "You felt it, didn't you? The strain in your {weakest}. I was holding it closed, just to see what you'd do."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The Big Bottleneck has tasted your system. Act II: Partition Lines."
+    }
+   ]
+  },
+  {
+   "id": "end_defeat",
+   "kind": "ending",
+   "title": "Midnight Outage",
+   "backdrop": "outage",
+   "result": "defeat",
+   "concepts": [],
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "At 00:00:04 the status page turns red. At 00:00:09 the status page goes down too, because it was hosted on Beacon."
+    },
+    {
+     "speaker": "Otto",
+     "text": "I have a lot of graphs and they are all the same shape. The shape is a cliff."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Every great architect has a night like this. What matters is the postmortem. Blameless, honest, and thorough."
+    }
+   ],
+   "cliffhanger": [
+    {
+     "speaker": "Narrator",
+     "text": "As the herd thins, a vast shape pulls itself out of the backlog, a queue that will never drain."
+    },
+    {
+     "speaker": "???",
+     "text": "Thank you, Architect. Your {weakest} made such a lovely door."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The Big Bottleneck is awake. Replay Act I to change your fate, or press on into Act II: Partition Lines."
+    }
+   ]
+  }
+ ]
+}

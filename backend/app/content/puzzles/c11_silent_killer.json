@@ -1,0 +1,98 @@
+{
+ "id": "c11_silent_killer",
+ "order": 11,
+ "title": "The Silent Killer",
+ "tagline": "No error. No stack trace. Just… gone.",
+ "reporter": "Kwame, backend dev",
+ "ticket": "Our report service restarts in production every time someone exports a big report. No exception in the logs, nothing. Locally I can export a 2 GB report with no problems at all.",
+ "symptom_local": "Export 2 GB report → done in 40s",
+ "symptom_prod": "Export → pod restarts mid-request, client gets 502",
+ "artifacts": [
+  {
+   "id": "events",
+   "name": "Pod events",
+   "kind": "logs",
+   "local": "n/a",
+   "prod": "Last State: Terminated\nReason: OOMKilled\nExit Code: 137",
+   "clue": "The kernel killed the process for exceeding its memory limit. Exit 137 means SIGKILL, so there's no chance to log anything."
+  },
+  {
+   "id": "limits",
+   "name": "Resource limits",
+   "kind": "build",
+   "local": "Laptop: 32 GB RAM, no limit",
+   "prod": "resources:\n  limits:\n    memory: 512Mi",
+   "clue": "Production containers are capped at 512 MiB."
+  },
+  {
+   "id": "heap",
+   "name": "Runtime memory settings",
+   "kind": "env",
+   "local": "JVM max heap: 8 GB (auto: 1/4 of 32 GB)",
+   "prod": "JAVA_OPTS=  (empty)\nJVM sees node memory: 64 GB → max heap 16 GB (auto)",
+   "clue": "The runtime sizes its heap from the machine's memory, not the container's 512 MiB limit, so it happily grows past it."
+  },
+  {
+   "id": "code",
+   "name": "Export code",
+   "kind": "file",
+   "local": "rows.stream().forEach(writer::write)",
+   "prod": "rows.stream().forEach(writer::write)",
+   "clue": null
+  },
+  {
+   "id": "node",
+   "name": "Node health",
+   "kind": "topology",
+   "local": "n/a",
+   "prod": "node-7: 64 GB, 30% used, healthy",
+   "clue": null
+  }
+ ],
+ "causes": [
+  {
+   "id": "oom_limit",
+   "text": "The runtime doesn't know the container's memory limit and grows past it"
+  },
+  {
+   "id": "memory_leak",
+   "text": "The export code leaks memory"
+  },
+  {
+   "id": "node_failure",
+   "text": "The node is unhealthy"
+  },
+  {
+   "id": "timeout",
+   "text": "The load balancer times out long requests"
+  }
+ ],
+ "fixes": [
+  {
+   "id": "align_heap",
+   "text": "Make the runtime respect the container limit (e.g. -XX:MaxRAMPercentage=75) and set requests/limits from measured usage"
+  },
+  {
+   "id": "remove_limits",
+   "text": "Remove memory limits from all pods"
+  },
+  {
+   "id": "restart_policy",
+   "text": "Restart the pod faster"
+  },
+  {
+   "id": "bigger_node",
+   "text": "Move to bigger nodes"
+  }
+ ],
+ "solution_cause": "oom_limit",
+ "solution_fix": "align_heap",
+ "wrong_cause_quip": "It's not a timeout: the process was killed. The event log says exactly who killed it.",
+ "wrong_fix_quip": "Bigger nodes won't help: the limit is per container. The runtime needs to know the container's size.",
+ "explanation": "Containers have memory limits enforced by the kernel. Exceed the limit and the process is killed instantly (OOMKilled, exit 137) with no stack trace. Runtimes like the JVM, Node and .NET must be configured with or detect the container limit, and limits should come from measured usage.",
+ "par_inspections": 3,
+ "concepts": [
+  "container_memory_limits",
+  "containers"
+ ]
+}

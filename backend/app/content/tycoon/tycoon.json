@@ -1,0 +1,1078 @@
+{
+  "tuning": {
+    "need_compute": 1.0,
+    "need_memory": 0.8,
+    "need_bandwidth": 1.0,
+    "storage_per_user": 0.02,
+    "rps_per_user": 0.05,
+    "revenue_per_req": 0.5,
+    "growth_base": 0.4,
+    "growth_rate": 0.0018,
+    "churn": 0.01,
+    "trust_up": 0.03,
+    "trust_down": 0.4,
+    "unpaid_trust": 0.1,
+    "legacy_efficiency": 0.6,
+    "legacy_upkeep": 2.5,
+    "legacy_debt": 0.004,
+    "incident_rate": 0.008,
+    "incident_grace": 45,
+    "engineer_cost": 60,
+    "engineer_growth": 1.35,
+    "engineer_salary": 0.05,
+    "engineer_output": 0.1,
+    "refactor_cost": 10,
+    "refactor_amount": 15,
+    "hotfix_debt": 3,
+    "unleash_cooldown": 120,
+    "chaos_xp_bonus": 0.03,
+    "chaos_xp_cap": 20,
+    "offline_cap": 28800,
+    "replatform_lifetime": 300000,
+    "insight_divisor": 30000,
+    "insight_revenue": 0.1,
+    "insight_growth": 0.05,
+    "start_credits": 30,
+    "start_users": 60,
+    "start_trust": 50
+  },
+  "eras": [
+    {
+      "id": 1,
+      "name": "Garage Server",
+      "tagline": "A tower PC, a DSL line and a dream.",
+      "unlock_cost": 0,
+      "unlock_lifetime": 0,
+      "concepts": [
+        "capacity_planning"
+      ],
+      "market": 25000
+    },
+    {
+      "id": 2,
+      "name": "Rack & Colo",
+      "tagline": "Real servers in a rented cage. Your garage hardware is now legacy.",
+      "unlock_cost": 5000,
+      "unlock_lifetime": 10000,
+      "concepts": [
+        "colocation",
+        "legacy_systems"
+      ],
+      "market": 150000.0
+    },
+    {
+      "id": 3,
+      "name": "Cloud",
+      "tagline": "Rent capacity by the second. Your colo cage is now legacy.",
+      "unlock_cost": 400000.0,
+      "unlock_lifetime": 4000000.0,
+      "concepts": [
+        "cloud_computing",
+        "managed_services"
+      ],
+      "market": 3000000.0
+    },
+    {
+      "id": 4,
+      "name": "Containers & Orchestration",
+      "tagline": "Cattle, not pets. A scheduler decides where everything runs.",
+      "unlock_cost": 7000000.0,
+      "unlock_lifetime": 70000000.0,
+      "concepts": [
+        "containers",
+        "orchestration"
+      ],
+      "market": 60000000.0
+    },
+    {
+      "id": 5,
+      "name": "Serverless",
+      "tagline": "Someone else's servers, all the way down. You pay per invocation.",
+      "unlock_cost": 150000000.0,
+      "unlock_lifetime": 1500000000.0,
+      "concepts": [
+        "serverless",
+        "event_driven"
+      ],
+      "market": 1200000000.0
+    },
+    {
+      "id": 6,
+      "name": "Edge",
+      "tagline": "Compute on every street corner, a few milliseconds from every user.",
+      "unlock_cost": 3000000000.0,
+      "unlock_lifetime": 30000000000.0,
+      "concepts": [
+        "edge_computing",
+        "anycast"
+      ],
+      "market": 20000000000.0
+    }
+  ],
+  "components": [
+    {
+      "id": "tower_pc",
+      "name": "Tower PC",
+      "era": 1,
+      "cost": 15,
+      "provides": {
+        "compute": 4,
+        "memory": 3,
+        "storage": 4
+      },
+      "upkeep": 0.02,
+      "blurb": "Beige, loud, beloved."
+    },
+    {
+      "id": "ram_kit",
+      "name": "RAM Kit",
+      "era": 1,
+      "cost": 10,
+      "provides": {
+        "memory": 5
+      },
+      "upkeep": 0.005,
+      "blurb": "More sticks, more sessions."
+    },
+    {
+      "id": "usb_disk",
+      "name": "USB Disk",
+      "era": 1,
+      "cost": 8,
+      "provides": {
+        "storage": 8
+      },
+      "upkeep": 0.005,
+      "blurb": "Label says 'BACKUP (real)'."
+    },
+    {
+      "id": "dsl_line",
+      "name": "DSL Line",
+      "era": 1,
+      "cost": 12,
+      "provides": {
+        "bandwidth": 5
+      },
+      "upkeep": 0.02,
+      "blurb": "Fast, if nobody picks up the phone."
+    },
+    {
+      "id": "rack_server",
+      "name": "Rack Server",
+      "era": 2,
+      "cost": 300,
+      "growth": 1.18,
+      "provides": {
+        "compute": 40,
+        "memory": 32,
+        "storage": 20
+      },
+      "upkeep": 0.3,
+      "blurb": "1U of serious business.",
+      "concepts": [
+        "colocation"
+      ]
+    },
+    {
+      "id": "vm_host",
+      "name": "VM Host",
+      "era": 2,
+      "cost": 1200,
+      "growth": 1.2,
+      "provides": {
+        "compute": 90,
+        "memory": 70
+      },
+      "upkeep": 0.8,
+      "blurb": "One box, many virtual machines.",
+      "concepts": [
+        "virtualization"
+      ]
+    },
+    {
+      "id": "san_array",
+      "name": "SAN Array",
+      "era": 2,
+      "cost": 250,
+      "growth": 1.17,
+      "provides": {
+        "storage": 150
+      },
+      "upkeep": 0.2,
+      "blurb": "Shared storage with blinking lights."
+    },
+    {
+      "id": "fiber_uplink",
+      "name": "Fiber Uplink",
+      "era": 2,
+      "cost": 280,
+      "growth": 1.17,
+      "provides": {
+        "bandwidth": 60
+      },
+      "upkeep": 0.25,
+      "blurb": "Light, but make it business-grade."
+    },
+    {
+      "id": "cloud_vm",
+      "name": "Cloud VM",
+      "era": 3,
+      "cost": 5000,
+      "growth": 1.15,
+      "provides": {
+        "compute": 450,
+        "memory": 360
+      },
+      "upkeep": 2.5,
+      "blurb": "Rented by the second. Forget to turn it off and pay forever.",
+      "concepts": [
+        "cloud_computing"
+      ]
+    },
+    {
+      "id": "managed_db",
+      "name": "Managed Database",
+      "era": 3,
+      "cost": 6500,
+      "growth": 1.16,
+      "provides": {
+        "memory": 300,
+        "storage": 900
+      },
+      "upkeep": 3.0,
+      "blurb": "Backups, patches and failover are someone else's 3 a.m.",
+      "concepts": [
+        "managed_services"
+      ]
+    },
+    {
+      "id": "object_store",
+      "name": "Object Storage",
+      "era": 3,
+      "cost": 3500,
+      "growth": 1.14,
+      "provides": {
+        "storage": 2600
+      },
+      "upkeep": 0.8,
+      "blurb": "Infinite bucket. Eleven nines of durability, zero nines of folders.",
+      "concepts": [
+        "object_storage"
+      ]
+    },
+    {
+      "id": "cdn",
+      "name": "CDN",
+      "era": 3,
+      "cost": 4500,
+      "growth": 1.15,
+      "provides": {
+        "bandwidth": 700
+      },
+      "upkeep": 2.0,
+      "blurb": "Static files served from a city near you.",
+      "concepts": [
+        "cdn"
+      ]
+    },
+    {
+      "id": "k8s_node",
+      "name": "Kubernetes Node",
+      "era": 4,
+      "cost": 80000,
+      "growth": 1.14,
+      "provides": {
+        "compute": 7000,
+        "memory": 5600
+      },
+      "upkeep": 30,
+      "blurb": "A worker the scheduler packs pods onto.",
+      "concepts": [
+        "orchestration"
+      ]
+    },
+    {
+      "id": "redis_cluster",
+      "name": "Redis Cluster",
+      "era": 4,
+      "cost": 70000,
+      "growth": 1.14,
+      "provides": {
+        "memory": 9000
+      },
+      "upkeep": 22,
+      "blurb": "Sharded memory. Keys hash to slots, slots live on nodes.",
+      "concepts": [
+        "consistent_hashing"
+      ]
+    },
+    {
+      "id": "persistent_volume",
+      "name": "Persistent Volumes",
+      "era": 4,
+      "cost": 55000,
+      "growth": 1.13,
+      "provides": {
+        "storage": 40000
+      },
+      "upkeep": 12,
+      "blurb": "Disks that follow pods around the cluster.",
+      "concepts": [
+        "containers"
+      ]
+    },
+    {
+      "id": "ingress_gateway",
+      "name": "Ingress Gateway",
+      "era": 4,
+      "cost": 65000,
+      "growth": 1.14,
+      "provides": {
+        "bandwidth": 11000
+      },
+      "upkeep": 25,
+      "blurb": "One front door that routes to a hundred services.",
+      "concepts": [
+        "load_balancer"
+      ]
+    },
+    {
+      "id": "function_pool",
+      "name": "Function Pool",
+      "era": 5,
+      "cost": 1300000.0,
+      "growth": 1.13,
+      "provides": {
+        "compute": 120000,
+        "memory": 90000
+      },
+      "upkeep": 380,
+      "blurb": "A thousand functions, warm and waiting. Billed per millisecond.",
+      "concepts": [
+        "serverless"
+      ]
+    },
+    {
+      "id": "serverless_kv",
+      "name": "Serverless KV",
+      "era": 5,
+      "cost": 1100000.0,
+      "growth": 1.13,
+      "provides": {
+        "memory": 150000,
+        "storage": 300000
+      },
+      "upkeep": 300,
+      "blurb": "A key-value table that scales to zero and back.",
+      "concepts": [
+        "managed_services"
+      ]
+    },
+    {
+      "id": "event_bus",
+      "name": "Event Bus",
+      "era": 5,
+      "cost": 1000000.0,
+      "growth": 1.13,
+      "provides": {
+        "bandwidth": 170000
+      },
+      "upkeep": 280,
+      "blurb": "Services publish facts; whoever cares subscribes.",
+      "concepts": [
+        "event_driven"
+      ]
+    },
+    {
+      "id": "edge_pop",
+      "name": "Edge PoP",
+      "era": 6,
+      "cost": 22000000.0,
+      "growth": 1.12,
+      "provides": {
+        "compute": 2200000.0,
+        "bandwidth": 2600000.0
+      },
+      "upkeep": 6000,
+      "blurb": "A point of presence in another city. Then another. Then another.",
+      "concepts": [
+        "edge_computing"
+      ]
+    },
+    {
+      "id": "edge_kv",
+      "name": "Edge KV",
+      "era": 6,
+      "cost": 20000000.0,
+      "growth": 1.12,
+      "provides": {
+        "memory": 2600000.0,
+        "storage": 5000000.0
+      },
+      "upkeep": 5200,
+      "blurb": "Data replicated to the edge. Reads are local, writes take the long way.",
+      "concepts": [
+        "eventual_consistency"
+      ]
+    },
+    {
+      "id": "anycast_net",
+      "name": "Anycast Backbone",
+      "era": 6,
+      "cost": 18000000.0,
+      "growth": 1.12,
+      "provides": {
+        "bandwidth": 3000000.0,
+        "compute": 600000.0
+      },
+      "upkeep": 5000,
+      "blurb": "One IP address, announced from everywhere at once.",
+      "concepts": [
+        "anycast"
+      ]
+    }
+  ],
+  "upgrades": [
+    {
+      "id": "marketing",
+      "name": "Marketing",
+      "era": 1,
+      "cost": 40,
+      "growth": 2.5,
+      "max_level": 10,
+      "blurb": "+50% user growth per level. Can you serve them all?",
+      "concepts": [
+        "capacity_planning"
+      ]
+    },
+    {
+      "id": "premium_tier",
+      "name": "Premium Tier",
+      "era": 1,
+      "cost": 150,
+      "growth": 3,
+      "max_level": 5,
+      "blurb": "+25% revenue per request per level."
+    },
+    {
+      "id": "health_checks",
+      "name": "Health Checks",
+      "era": 1,
+      "cost": 120,
+      "blurb": "Dead instances get noticed and replaced in seconds.",
+      "mitigates": "instance_death",
+      "concepts": [
+        "health_checks",
+        "redundancy"
+      ]
+    },
+    {
+      "id": "monitoring",
+      "name": "Monitoring & Alerts",
+      "era": 1,
+      "cost": 200,
+      "blurb": "Disk alerts before the disk is full. Every incident is 25% shorter.",
+      "mitigates": "disk_full",
+      "concepts": [
+        "observability"
+      ]
+    },
+    {
+      "id": "caching_layer",
+      "name": "Caching Layer",
+      "era": 1,
+      "cost": 350,
+      "blurb": "Requests need 30% less compute but 15% more memory.",
+      "concepts": [
+        "caching"
+      ]
+    },
+    {
+      "id": "cert_automation",
+      "name": "Cert Automation",
+      "era": 2,
+      "cost": 800,
+      "blurb": "TLS certificates renew themselves.",
+      "mitigates": "cert_expiry",
+      "concepts": [
+        "cert_automation"
+      ]
+    },
+    {
+      "id": "circuit_breaker",
+      "name": "Circuit Breakers",
+      "era": 2,
+      "cost": 1800,
+      "blurb": "When a dependency fails, degrade gracefully instead of hanging.",
+      "mitigates": "dependency_outage",
+      "concepts": [
+        "circuit_breaker",
+        "graceful_degradation"
+      ]
+    },
+    {
+      "id": "autoscaling",
+      "name": "Autoscaling",
+      "era": 2,
+      "cost": 2500,
+      "blurb": "Burst capacity appears when traffic spikes.",
+      "mitigates": "traffic_spike",
+      "concepts": [
+        "autoscaling"
+      ]
+    },
+    {
+      "id": "multi_az",
+      "name": "Multi-AZ Deployment",
+      "era": 3,
+      "cost": 40000,
+      "growth": 3.0,
+      "max_level": 1,
+      "blurb": "Copies in three datacenters. One can burn without you noticing.",
+      "concepts": [
+        "availability_zones",
+        "redundancy"
+      ],
+      "mitigates": "az_outage"
+    },
+    {
+      "id": "budget_alerts",
+      "name": "Budget Alerts",
+      "era": 3,
+      "cost": 25000,
+      "growth": 3.0,
+      "max_level": 1,
+      "blurb": "A tripwire on the bill. You hear about runaway spend in minutes, not at month end.",
+      "concepts": [
+        "finops"
+      ],
+      "mitigates": "surprise_bill"
+    },
+    {
+      "id": "reserved_capacity",
+      "name": "Reserved Capacity",
+      "era": 3,
+      "cost": 60000,
+      "growth": 4,
+      "max_level": 3,
+      "blurb": "Commit to a year of baseline. -15% upkeep per level.",
+      "concepts": [
+        "finops"
+      ],
+      "bonus": {
+        "upkeep": -0.15
+      }
+    },
+    {
+      "id": "infra_as_code",
+      "name": "Infrastructure as Code",
+      "era": 3,
+      "cost": 50000,
+      "growth": 5,
+      "max_level": 2,
+      "blurb": "Servers described in reviewed files. Legacy rots 30% slower per level and engineers ship 20% more.",
+      "concepts": [
+        "infrastructure_as_code"
+      ],
+      "bonus": {
+        "debt": -0.3,
+        "eng": 0.2
+      }
+    },
+    {
+      "id": "readiness_probes",
+      "name": "Readiness Probes",
+      "era": 4,
+      "cost": 600000,
+      "growth": 3.0,
+      "max_level": 1,
+      "blurb": "Pods only get traffic once they say they're ready.",
+      "concepts": [
+        "readiness_probes",
+        "health_checks"
+      ],
+      "mitigates": "crashloop"
+    },
+    {
+      "id": "jittered_backoff",
+      "name": "Retry Budgets & Jitter",
+      "era": 4,
+      "cost": 800000,
+      "growth": 3.0,
+      "max_level": 1,
+      "blurb": "Clients back off with randomness, and stop retrying when the budget is spent.",
+      "concepts": [
+        "retries_backoff",
+        "retry_storm"
+      ],
+      "mitigates": "retry_storm"
+    },
+    {
+      "id": "ci_cd",
+      "name": "CI/CD Pipeline",
+      "era": 4,
+      "cost": 900000,
+      "growth": 4,
+      "max_level": 3,
+      "blurb": "Every merge is tested and shipped by a robot. +40% engineer output per level.",
+      "concepts": [
+        "ci_cd"
+      ],
+      "bonus": {
+        "eng": 0.4
+      }
+    },
+    {
+      "id": "bin_packing",
+      "name": "Bin Packing",
+      "era": 4,
+      "cost": 1200000.0,
+      "growth": 4,
+      "max_level": 3,
+      "blurb": "The scheduler fills nodes properly. +20% compute and memory per level.",
+      "concepts": [
+        "orchestration"
+      ],
+      "bonus": {
+        "compute": 0.2,
+        "memory": 0.2
+      }
+    },
+    {
+      "id": "provisioned_concurrency",
+      "name": "Provisioned Concurrency",
+      "era": 5,
+      "cost": 9000000.0,
+      "growth": 3.0,
+      "max_level": 1,
+      "blurb": "Keep a few functions warm so the first request isn't the slowest.",
+      "concepts": [
+        "cold_start"
+      ],
+      "mitigates": "cold_start_storm"
+    },
+    {
+      "id": "concurrency_limits",
+      "name": "Concurrency Limits",
+      "era": 5,
+      "cost": 7000000.0,
+      "growth": 3.0,
+      "max_level": 1,
+      "blurb": "A ceiling on how many copies of a function can run at once.",
+      "concepts": [
+        "finops",
+        "backpressure"
+      ],
+      "mitigates": "runaway_bill"
+    },
+    {
+      "id": "event_sourcing",
+      "name": "Event Sourcing",
+      "era": 5,
+      "cost": 15000000.0,
+      "growth": 4,
+      "max_level": 3,
+      "blurb": "Keep every event and replay it into new features. +20% revenue per level.",
+      "concepts": [
+        "event_sourcing"
+      ],
+      "bonus": {
+        "revenue": 0.2
+      }
+    },
+    {
+      "id": "multi_cdn",
+      "name": "Multi-CDN Failover",
+      "era": 6,
+      "cost": 160000000.0,
+      "growth": 3.0,
+      "max_level": 1,
+      "blurb": "Two networks announce your routes. If one is hijacked, traffic shifts.",
+      "concepts": [
+        "redundancy",
+        "anycast"
+      ],
+      "mitigates": "bgp_leak"
+    },
+    {
+      "id": "signed_cache_keys",
+      "name": "Normalized Cache Keys",
+      "era": 6,
+      "cost": 120000000.0,
+      "growth": 3.0,
+      "max_level": 1,
+      "blurb": "Unkeyed headers can't sneak into cached responses.",
+      "concepts": [
+        "cache_poisoning"
+      ],
+      "mitigates": "cache_poisoning"
+    },
+    {
+      "id": "geo_routing",
+      "name": "Latency-Based Routing",
+      "era": 6,
+      "cost": 250000000.0,
+      "growth": 4,
+      "max_level": 3,
+      "blurb": "Every user lands on the closest healthy PoP. +30% user growth per level.",
+      "concepts": [
+        "geo_routing"
+      ],
+      "bonus": {
+        "growth": 0.3
+      }
+    }
+  ],
+  "incidents": [
+    {
+      "id": "instance_death",
+      "name": "Instance Death",
+      "duration": 60,
+      "mitigated_duration": 8,
+      "mitigated_by": "health_checks",
+      "resolve_cost": 4,
+      "effect": {
+        "compute": 0.6,
+        "memory": 0.6
+      },
+      "mitigated_effect": {
+        "compute": 0.85,
+        "memory": 0.85
+      },
+      "blurb": "A server stopped answering. Nobody noticed for a while.",
+      "lesson": "Health checks let the platform notice and replace dead instances automatically.",
+      "concepts": [
+        "health_checks",
+        "single_point_of_failure"
+      ]
+    },
+    {
+      "id": "traffic_spike",
+      "name": "Traffic Spike",
+      "duration": 40,
+      "mitigated_duration": 40,
+      "mitigated_by": "autoscaling",
+      "resolve_cost": 8,
+      "effect": {
+        "demand": 2.5
+      },
+      "mitigated_effect": {
+        "demand": 2.5,
+        "compute": 2.0,
+        "memory": 2.0,
+        "bandwidth": 2.0
+      },
+      "blurb": "You were mentioned by a famous streamer.",
+      "lesson": "Autoscaling adds capacity when load rises, so spikes become revenue instead of outages.",
+      "concepts": [
+        "autoscaling"
+      ]
+    },
+    {
+      "id": "cert_expiry",
+      "name": "Certificate Expired",
+      "duration": 45,
+      "mitigated_duration": 1,
+      "mitigated_by": "cert_automation",
+      "resolve_cost": 3,
+      "effect": {
+        "served": 0.0
+      },
+      "mitigated_effect": {},
+      "blurb": "Every browser now shows a scary red warning.",
+      "lesson": "Expired certs are a total, totally avoidable outage. Automate renewal.",
+      "concepts": [
+        "cert_automation"
+      ]
+    },
+    {
+      "id": "disk_full",
+      "name": "Disk Full",
+      "duration": 50,
+      "mitigated_duration": 10,
+      "mitigated_by": "monitoring",
+      "resolve_cost": 4,
+      "effect": {
+        "served": 0.3
+      },
+      "mitigated_effect": {
+        "served": 0.9
+      },
+      "blurb": "Logs ate the disk. Writes are failing.",
+      "lesson": "Monitoring alerts on trends (disk 80%, 90%) before they become outages.",
+      "concepts": [
+        "observability"
+      ]
+    },
+    {
+      "id": "dependency_outage",
+      "name": "Payment Provider Down",
+      "duration": 40,
+      "mitigated_duration": 40,
+      "mitigated_by": "circuit_breaker",
+      "resolve_cost": 6,
+      "effect": {
+        "revenue": 0.2,
+        "served": 0.7
+      },
+      "mitigated_effect": {
+        "revenue": 0.8
+      },
+      "blurb": "A third-party API is timing out, and your threads are waiting on it.",
+      "lesson": "Circuit breakers fail fast and let the rest of the product keep working.",
+      "concepts": [
+        "circuit_breaker",
+        "graceful_degradation"
+      ]
+    },
+    {
+      "id": "az_outage",
+      "name": "Availability Zone Down",
+      "era": 3,
+      "duration": 60,
+      "mitigated_duration": 10,
+      "mitigated_by": "multi_az",
+      "resolve_cost": 15,
+      "effect": {
+        "compute": 0.45,
+        "memory": 0.45,
+        "storage": 0.6
+      },
+      "mitigated_effect": {
+        "compute": 0.9,
+        "memory": 0.9
+      },
+      "blurb": "A whole datacenter lost power. Everything you ran there is gone.",
+      "lesson": "Spread across availability zones and a single building can't take you down.",
+      "concepts": [
+        "availability_zones"
+      ]
+    },
+    {
+      "id": "surprise_bill",
+      "name": "Surprise Cloud Bill",
+      "era": 3,
+      "duration": 60,
+      "mitigated_duration": 15,
+      "mitigated_by": "budget_alerts",
+      "resolve_cost": 10,
+      "effect": {
+        "upkeep": 5.0
+      },
+      "mitigated_effect": {
+        "upkeep": 1.4
+      },
+      "blurb": "Someone left a GPU cluster running over the weekend.",
+      "lesson": "In the cloud, spend is an operational metric. Alert on it like you alert on latency.",
+      "concepts": [
+        "finops"
+      ]
+    },
+    {
+      "id": "crashloop",
+      "name": "CrashLoopBackOff",
+      "era": 4,
+      "duration": 50,
+      "mitigated_duration": 8,
+      "mitigated_by": "readiness_probes",
+      "resolve_cost": 40,
+      "effect": {
+        "compute": 0.4,
+        "served": 0.8
+      },
+      "mitigated_effect": {
+        "compute": 0.9
+      },
+      "blurb": "A bad config made every pod restart forever, and they're still getting traffic.",
+      "lesson": "Readiness probes keep traffic away from pods that aren't ready yet.",
+      "concepts": [
+        "readiness_probes"
+      ]
+    },
+    {
+      "id": "retry_storm",
+      "name": "Retry Storm",
+      "era": 4,
+      "duration": 45,
+      "mitigated_duration": 15,
+      "mitigated_by": "jittered_backoff",
+      "resolve_cost": 50,
+      "effect": {
+        "demand": 3.0,
+        "served": 0.6
+      },
+      "mitigated_effect": {
+        "demand": 1.3
+      },
+      "blurb": "One slow service, a million clients retrying in lockstep. The retries are the outage now.",
+      "lesson": "Exponential backoff with jitter and retry budgets stop clients amplifying an incident.",
+      "concepts": [
+        "retry_storm",
+        "retries_backoff"
+      ]
+    },
+    {
+      "id": "cold_start_storm",
+      "name": "Cold Start Storm",
+      "era": 5,
+      "duration": 40,
+      "mitigated_duration": 10,
+      "mitigated_by": "provisioned_concurrency",
+      "resolve_cost": 120,
+      "effect": {
+        "served": 0.45
+      },
+      "mitigated_effect": {
+        "served": 0.95
+      },
+      "blurb": "Traffic arrived faster than functions could boot. Requests time out while containers wake.",
+      "lesson": "Keep a warm pool for latency-critical paths. Scale-to-zero has a wake-up cost.",
+      "concepts": [
+        "cold_start"
+      ]
+    },
+    {
+      "id": "runaway_bill",
+      "name": "Recursive Function Loop",
+      "era": 5,
+      "duration": 60,
+      "mitigated_duration": 10,
+      "mitigated_by": "concurrency_limits",
+      "resolve_cost": 100,
+      "effect": {
+        "upkeep": 9.0
+      },
+      "mitigated_effect": {
+        "upkeep": 1.3
+      },
+      "blurb": "A function writes to the bucket that triggers the function. It's very, very busy.",
+      "lesson": "Concurrency limits and budget caps turn an infinite loop into a bounded one.",
+      "concepts": [
+        "finops"
+      ]
+    },
+    {
+      "id": "bgp_leak",
+      "name": "BGP Route Leak",
+      "era": 6,
+      "duration": 50,
+      "mitigated_duration": 10,
+      "mitigated_by": "multi_cdn",
+      "resolve_cost": 400,
+      "effect": {
+        "bandwidth": 0.2
+      },
+      "mitigated_effect": {
+        "bandwidth": 0.85
+      },
+      "blurb": "Another network announced your addresses. Half the internet now routes to the wrong place.",
+      "lesson": "The internet runs on trust between networks. Multiple providers mean one bad announcement isn't fatal.",
+      "concepts": [
+        "anycast"
+      ]
+    },
+    {
+      "id": "cache_poisoning",
+      "name": "Cache Poisoning",
+      "era": 6,
+      "duration": 45,
+      "mitigated_duration": 8,
+      "mitigated_by": "signed_cache_keys",
+      "resolve_cost": 350,
+      "effect": {
+        "served": 0.4,
+        "revenue": 0.5
+      },
+      "mitigated_effect": {
+        "served": 0.95
+      },
+      "blurb": "An attacker got a broken page cached at the edge. Everyone is now served the broken page.",
+      "lesson": "Cache keys must include everything that changes the response, and nothing an attacker controls.",
+      "concepts": [
+        "cache_poisoning"
+      ]
+    },
+    {
+      "id": "migration_outage",
+      "name": "Migration Downtime",
+      "duration": 60,
+      "mitigated_duration": 60,
+      "mitigated_by": "monitoring",
+      "resolve_cost": 1000000,
+      "random": false,
+      "effect": {
+        "served": 0.0
+      },
+      "mitigated_effect": {
+        "served": 0.0
+      },
+      "blurb": "The big-bang cutover is in progress. Everything is down.",
+      "lesson": "Big-bang migrations trade a short project for guaranteed downtime.",
+      "concepts": [
+        "big_bang_migration"
+      ]
+    }
+  ],
+  "migrations": [
+    {
+      "id": "big_bang",
+      "name": "Big Bang",
+      "duration": 1,
+      "eng_cost": 0,
+      "eng_cost_per_unit": 0,
+      "outage": 60,
+      "trust_hit": 15,
+      "upkeep_mult": 1,
+      "rollback_chance": 0,
+      "blurb": "Switch everything tonight. Free, fast, and fully down for a minute.",
+      "concepts": [
+        "big_bang_migration"
+      ]
+    },
+    {
+      "id": "blue_green",
+      "name": "Blue-Green",
+      "duration": 60,
+      "eng_cost": 20,
+      "eng_cost_per_unit": 1,
+      "outage": 0,
+      "trust_hit": 0,
+      "upkeep_mult": 2,
+      "rollback_chance": 0,
+      "blurb": "Run both stacks side by side, then flip. Double upkeep while it runs.",
+      "concepts": [
+        "blue_green"
+      ]
+    },
+    {
+      "id": "strangler_fig",
+      "name": "Strangler Fig",
+      "duration": 180,
+      "eng_cost": 8,
+      "eng_cost_per_unit": 0.5,
+      "outage": 0,
+      "trust_hit": 0,
+      "upkeep_mult": 1,
+      "rollback_chance": 0,
+      "blurb": "Retire legacy piece by piece. Slow, safe, and it pays down 20 debt.",
+      "concepts": [
+        "strangler_fig"
+      ]
+    },
+    {
+      "id": "canary",
+      "name": "Canary",
+      "duration": 90,
+      "eng_cost": 12,
+      "eng_cost_per_unit": 0.5,
+      "outage": 0,
+      "trust_hit": 0,
+      "upkeep_mult": 1.2,
+      "rollback_chance": 0.25,
+      "blurb": "Move 5% of users first. If the canary sickens, roll back and lose little.",
+      "concepts": [
+        "canary_release"
+      ]
+    }
+  ]
+}

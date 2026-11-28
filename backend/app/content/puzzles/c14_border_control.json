@@ -1,0 +1,97 @@
+{
+ "id": "c14_border_control",
+ "order": 14,
+ "title": "Border Control",
+ "tagline": "The API works in curl. It works in Postman. The browser says no.",
+ "reporter": "Mei, frontend dev",
+ "ticket": "We split the frontend and API onto separate domains for the launch. Locally everything works. In production the browser console is red: 'blocked by CORS policy'. But I can call the exact same URL with curl and it's fine!",
+ "symptom_local": "fetch('/api/cart') → 200",
+ "symptom_prod": "fetch('https://api.shop.example/cart') → blocked by CORS policy",
+ "artifacts": [
+  {
+   "id": "vite",
+   "name": "Dev server config",
+   "kind": "file",
+   "local": "server.proxy: { '/api': 'http://localhost:8000' }\n# browser only ever talks to localhost:5173",
+   "prod": "n/a (static files on https://shop.example)",
+   "clue": "Locally, the dev proxy makes the API same-origin, so the browser never asks a CORS question."
+  },
+  {
+   "id": "preflight",
+   "name": "Browser network tab",
+   "kind": "network",
+   "local": "GET /api/cart 200",
+   "prod": "OPTIONS https://api.shop.example/cart → 405 Method Not Allowed\n(no Access-Control-Allow-Origin header)",
+   "clue": "The browser sends a preflight OPTIONS request, and the API rejects it without CORS headers."
+  },
+  {
+   "id": "api",
+   "name": "API CORS config",
+   "kind": "file",
+   "local": "cors: disabled (not needed)",
+   "prod": "cors: disabled (not needed)",
+   "clue": "The API never says which origins may call it."
+  },
+  {
+   "id": "curl",
+   "name": "curl test",
+   "kind": "logs",
+   "local": "curl /api/cart → 200",
+   "prod": "curl https://api.shop.example/cart → 200\n# curl doesn't enforce CORS; only browsers do",
+   "clue": null
+  },
+  {
+   "id": "auth",
+   "name": "Auth cookie",
+   "kind": "env",
+   "local": "sid=… SameSite=Lax",
+   "prod": "sid=… SameSite=Lax; Domain=shop.example",
+   "clue": null
+  }
+ ],
+ "causes": [
+  {
+   "id": "no_cors",
+   "text": "The API doesn't allow the site's origin; locally a dev proxy hid this"
+  },
+  {
+   "id": "api_down",
+   "text": "The API is down in production"
+  },
+  {
+   "id": "https_mixed",
+   "text": "The page loads the API over insecure HTTP"
+  },
+  {
+   "id": "browser_bug",
+   "text": "Chrome has a CORS bug"
+  }
+ ],
+ "fixes": [
+  {
+   "id": "allow_origin",
+   "text": "Allow https://shop.example on the API (answer preflights, list allowed methods and headers, allow credentials if needed)"
+  },
+  {
+   "id": "allow_star",
+   "text": "Send Access-Control-Allow-Origin: * with credentials"
+  },
+  {
+   "id": "extension",
+   "text": "Tell users to install a CORS-disabling extension"
+  },
+  {
+   "id": "jsonp",
+   "text": "Switch every request to JSONP"
+  }
+ ],
+ "solution_cause": "no_cors",
+ "solution_fix": "allow_origin",
+ "wrong_cause_quip": "curl gets a 200, so the API is up. Only browsers enforce this rule, and only across origins.",
+ "wrong_fix_quip": "Browsers reject a wildcard origin when credentials are involved, and it would let any site call your API. Name your origin.",
+ "explanation": "Browsers block JavaScript from reading cross-origin responses unless the server opts in with CORS headers. A dev proxy makes everything same-origin, so the problem only appears when the frontend and API are deployed on different origins. Either allow the exact origin on the API or serve both from the same origin.",
+ "par_inspections": 3,
+ "concepts": [
+  "cors"
+ ]
+}

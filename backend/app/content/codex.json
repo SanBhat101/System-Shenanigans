@@ -1,0 +1,1068 @@
+[
+  {
+    "id": "monolith",
+    "name": "Monolith",
+    "category": "Architecture",
+    "summary": "One deployable unit containing the whole application.",
+    "detail": "Simple to build, test and deploy early on. As it grows, every change risks every feature, and the whole thing must scale together.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "microservices",
+    "name": "Microservices",
+    "category": "Architecture",
+    "summary": "Many small services, each owning one capability and its data.",
+    "detail": "Teams deploy and scale independently, at the cost of network calls, distributed failures, and a lot of operational tooling. Premature for small teams.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "modular_monolith",
+    "name": "Modular Monolith",
+    "category": "Architecture",
+    "summary": "One deployable with strict internal module boundaries.",
+    "detail": "Keeps deployment simple while preparing seams you can later split into services if (and only if) you need to.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "vertical_scaling",
+    "name": "Vertical Scaling",
+    "category": "Scaling",
+    "summary": "Making one machine bigger: more CPU, RAM, faster disks.",
+    "detail": "Quick and requires no code changes, but has a hard ceiling, gets expensive, and leaves a single point of failure.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "horizontal_scaling",
+    "name": "Horizontal Scaling",
+    "category": "Scaling",
+    "summary": "Adding more machines and spreading work across them.",
+    "detail": "Near-unlimited growth and redundancy, but the application must tolerate requests landing on any instance.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "load_balancer",
+    "name": "Load Balancer",
+    "category": "Networking",
+    "summary": "Distributes incoming requests across a pool of servers.",
+    "detail": "Uses strategies like round-robin or least-connections, and health checks to stop sending traffic to dead instances.",
+    "modes": [
+      "bottleneck",
+      "chaos"
+    ]
+  },
+  {
+    "id": "single_point_of_failure",
+    "name": "Single Point of Failure",
+    "category": "Reliability",
+    "summary": "A component whose failure takes the whole system down.",
+    "detail": "Find them by asking 'what if this disappears right now?' and remove them with redundancy.",
+    "modes": [
+      "bottleneck",
+      "chaos"
+    ]
+  },
+  {
+    "id": "profiling",
+    "name": "Profiling",
+    "category": "Performance",
+    "summary": "Measuring where time and resources actually go.",
+    "detail": "Optimizing without measuring is guessing. A flame graph often shows one surprising hotspot.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "stateless_services",
+    "name": "Stateless Services",
+    "category": "Architecture",
+    "summary": "Servers keep no per-user state in memory between requests.",
+    "detail": "State lives in a shared store or the client, so any instance can serve any request and instances can be added or killed freely.",
+    "modes": [
+      "bottleneck",
+      "womm"
+    ]
+  },
+  {
+    "id": "session_store",
+    "name": "Shared Session Store",
+    "category": "Architecture",
+    "summary": "Sessions kept in a store every app server can reach, like Redis or a database.",
+    "detail": "Removes the need for sticky sessions and survives instance restarts.",
+    "modes": [
+      "bottleneck",
+      "womm"
+    ]
+  },
+  {
+    "id": "n_plus_one",
+    "name": "N+1 Queries",
+    "category": "Databases",
+    "summary": "One query for a list, then one more query per item.",
+    "detail": "Often hidden by ORM lazy loading. Fix with joins, eager loading, or batching loaders.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "batching",
+    "name": "Batching",
+    "category": "Performance",
+    "summary": "Grouping many small operations into fewer large ones.",
+    "detail": "Amortizes per-request overhead such as round trips and transactions, at the cost of a little latency.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "db_indexing",
+    "name": "Database Indexes",
+    "category": "Databases",
+    "summary": "A sorted structure that lets the database find rows without scanning everything.",
+    "detail": "Indexes speed reads massively but slow writes slightly and use storage. Column order matters for composite indexes.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "denormalization",
+    "name": "Denormalization",
+    "category": "Databases",
+    "summary": "Storing redundant copies of data to make reads cheaper.",
+    "detail": "Trades consistency and write complexity for read speed.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "caching",
+    "name": "Caching",
+    "category": "Performance",
+    "summary": "Keeping copies of frequently read data somewhere faster.",
+    "detail": "Huge wins for read-heavy workloads; the hard parts are invalidation, cold starts and stampedes.",
+    "modes": [
+      "bottleneck",
+      "chaos"
+    ]
+  },
+  {
+    "id": "write_strategies",
+    "name": "Cache Write Strategies",
+    "category": "Performance",
+    "summary": "Cache-aside, write-through, write-behind.",
+    "detail": "Cache-aside fills on read misses; write-through updates the cache on every write; write-behind buffers writes. Each trades freshness, latency and risk differently.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "cache_invalidation",
+    "name": "Cache Invalidation",
+    "category": "Performance",
+    "summary": "Deciding when cached data is no longer true.",
+    "detail": "TTL expiry, explicit deletes on write, and versioned keys are the main tools. Deleting is usually safer than updating.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "eventual_consistency",
+    "name": "Eventual Consistency",
+    "category": "Distributed Systems",
+    "summary": "All copies will agree, given time without new writes.",
+    "detail": "Often an acceptable trade for speed and availability, if the UI is honest about it.",
+    "modes": [
+      "bottleneck",
+      "chaos"
+    ]
+  },
+  {
+    "id": "read_replicas",
+    "name": "Read Replicas",
+    "category": "Databases",
+    "summary": "Copies of the primary database that serve read queries.",
+    "detail": "Scale reads and isolate heavy queries. Writes still go to the primary.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "replication_lag",
+    "name": "Replication Lag",
+    "category": "Databases",
+    "summary": "The delay before a write on the primary appears on replicas.",
+    "detail": "Can cause 'I just saved it, where did it go?' bugs. Route read-your-own-writes to the primary.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "etl_warehouse",
+    "name": "Data Warehouse & ETL",
+    "category": "Data",
+    "summary": "A separate store built for analytics, loaded by extract-transform-load jobs.",
+    "detail": "Keeps heavy analytical queries away from production.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "message_queue",
+    "name": "Message Queue",
+    "category": "Async",
+    "summary": "A buffer that decouples producers from consumers.",
+    "detail": "Accept work quickly, process it at a sustainable pace, absorb bursts, and retry failures.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "backpressure",
+    "name": "Backpressure",
+    "category": "Async",
+    "summary": "Signalling producers to slow down when consumers can't keep up.",
+    "detail": "Without it, queues and memory grow until something falls over.",
+    "modes": [
+      "bottleneck",
+      "chaos"
+    ]
+  },
+  {
+    "id": "dead_letter_queue",
+    "name": "Dead-Letter Queue",
+    "category": "Async",
+    "summary": "Where messages go after repeatedly failing.",
+    "detail": "Stops poison messages from blocking the line, and keeps them for humans to inspect.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "retries_backoff",
+    "name": "Retries with Backoff",
+    "category": "Reliability",
+    "summary": "Retry failures, waiting longer each time, with a limit.",
+    "detail": "Exponential backoff plus jitter prevents retry storms. Infinite retries are a bug.",
+    "modes": [
+      "bottleneck",
+      "chaos"
+    ]
+  },
+  {
+    "id": "idempotency",
+    "name": "Idempotency",
+    "category": "Distributed Systems",
+    "summary": "An operation that has the same effect whether done once or many times.",
+    "detail": "Idempotency keys make retries and duplicate deliveries safe.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "delivery_semantics",
+    "name": "Delivery Semantics",
+    "category": "Async",
+    "summary": "At-most-once, at-least-once, 'exactly-once'.",
+    "detail": "Real systems give at-least-once delivery; 'exactly-once' is at-least-once plus idempotent processing.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "rate_limiting",
+    "name": "Rate Limiting",
+    "category": "Networking",
+    "summary": "Capping how many requests a client may make per time window.",
+    "detail": "Token bucket and leaky bucket are classic algorithms. Protects capacity from abuse and bugs.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "autoscaling",
+    "name": "Autoscaling",
+    "category": "Scaling",
+    "summary": "Adding and removing instances automatically based on load.",
+    "detail": "Absorbs spikes, but scales cost too, and only helps the tier that scales.",
+    "modes": [
+      "bottleneck",
+      "chaos"
+    ]
+  },
+  {
+    "id": "thundering_herd",
+    "name": "Thundering Herd",
+    "category": "Reliability",
+    "summary": "Many clients hitting the same resource at the same moment.",
+    "detail": "Classic trigger: many cache keys expiring at once, so every request misses and stampedes the database.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "ttl_jitter",
+    "name": "TTL Jitter",
+    "category": "Performance",
+    "summary": "Randomizing expiry times slightly.",
+    "detail": "Spreads cache refills over time instead of synchronizing them.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "request_coalescing",
+    "name": "Request Coalescing",
+    "category": "Performance",
+    "summary": "Letting one request refill a missing key while others wait for it.",
+    "detail": "Also called single-flight. Turns a stampede into a single query.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "capacity_planning",
+    "name": "Capacity Planning",
+    "category": "Scaling",
+    "summary": "Estimating the resources needed for expected load, plus headroom.",
+    "detail": "Every tier has a limit; the system's limit is the smallest of them.",
+    "modes": [
+      "bottleneck",
+      "chaos"
+    ]
+  },
+  {
+    "id": "twelve_factor_config",
+    "name": "Config in the Environment",
+    "category": "Deployment",
+    "summary": "Keep configuration in environment variables, not baked into code or images.",
+    "detail": "One build artifact runs anywhere; each environment supplies its own config. From the Twelve-Factor App.",
+    "modes": [
+      "womm"
+    ]
+  },
+  {
+    "id": "filesystem_semantics",
+    "name": "Filesystem Differences",
+    "category": "Deployment",
+    "summary": "Case sensitivity, path separators and permissions differ between operating systems.",
+    "detail": "macOS and Windows are usually case-insensitive; Linux is not. Match production in CI.",
+    "modes": [
+      "womm"
+    ]
+  },
+  {
+    "id": "container_networking",
+    "name": "Container Networking",
+    "category": "Deployment",
+    "summary": "Inside a container, localhost means that container.",
+    "detail": "Reach other services by their network or service name, not localhost.",
+    "modes": [
+      "womm"
+    ]
+  },
+  {
+    "id": "dependency_pinning",
+    "name": "Dependency Pinning",
+    "category": "Deployment",
+    "summary": "Locking exact dependency versions with a lockfile.",
+    "detail": "Without a lockfile, every fresh install may pull different versions than the one you tested.",
+    "modes": [
+      "womm"
+    ]
+  },
+  {
+    "id": "timezones_utc",
+    "name": "Time Zones & UTC",
+    "category": "Deployment",
+    "summary": "Servers usually run in UTC; laptops don't.",
+    "detail": "Store and schedule in UTC, convert only for display, and say which zone a schedule means.",
+    "modes": [
+      "womm"
+    ]
+  },
+  {
+    "id": "legacy_systems",
+    "name": "Legacy Systems",
+    "category": "Operations",
+    "summary": "Older tech that still runs critical workloads.",
+    "detail": "It costs more each year to maintain, but it can't simply be switched off. Retire it deliberately.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "tech_debt",
+    "name": "Technical Debt",
+    "category": "Operations",
+    "summary": "The future cost of shortcuts taken today.",
+    "detail": "Debt accrues interest: more incidents, slower changes. Pay it down on purpose.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "strangler_fig",
+    "name": "Strangler Fig Migration",
+    "category": "Migration",
+    "summary": "Gradually route functionality from the old system to the new one.",
+    "detail": "Low risk and incremental; the old system shrinks until it can be removed.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "blue_green",
+    "name": "Blue-Green Deployment",
+    "category": "Migration",
+    "summary": "Run old (blue) and new (green) side by side, then switch traffic.",
+    "detail": "Instant cutover and rollback, at the cost of running two environments for a while.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "canary_release",
+    "name": "Canary Release",
+    "category": "Migration",
+    "summary": "Send a small share of traffic to the new version first.",
+    "detail": "Catches problems early with a small blast radius. Roll back if the canary sickens.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "big_bang_migration",
+    "name": "Big-Bang Migration",
+    "category": "Migration",
+    "summary": "Switch everything at once.",
+    "detail": "Fast and cheap on paper; in practice it means downtime and a risky night.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "health_checks",
+    "name": "Health Checks",
+    "category": "Reliability",
+    "summary": "Endpoints that report whether an instance can serve traffic.",
+    "detail": "Load balancers and orchestrators use them to route around and replace dead instances.",
+    "modes": [
+      "bottleneck",
+      "chaos"
+    ]
+  },
+  {
+    "id": "observability",
+    "name": "Observability",
+    "category": "Operations",
+    "summary": "Metrics, logs and traces that explain what a system is doing.",
+    "detail": "You can't fix what you can't see. Alerts should fire before users notice.",
+    "modes": [
+      "bottleneck",
+      "chaos"
+    ]
+  },
+  {
+    "id": "cert_automation",
+    "name": "Certificate Automation",
+    "category": "Operations",
+    "summary": "Renewing TLS certificates automatically.",
+    "detail": "Expired certificates are a classic, completely avoidable total outage.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "circuit_breaker",
+    "name": "Circuit Breaker",
+    "category": "Reliability",
+    "summary": "Stop calling a failing dependency for a while and fail fast instead.",
+    "detail": "Prevents cascading failures and allows graceful degradation.",
+    "modes": [
+      "bottleneck",
+      "chaos"
+    ]
+  },
+  {
+    "id": "graceful_degradation",
+    "name": "Graceful Degradation",
+    "category": "Reliability",
+    "summary": "Keep core features working when parts of the system fail.",
+    "detail": "Better to show a page without recommendations than no page at all.",
+    "modes": [
+      "bottleneck",
+      "chaos"
+    ]
+  },
+  {
+    "id": "chaos_engineering",
+    "name": "Chaos Engineering",
+    "category": "Reliability",
+    "summary": "Breaking things deliberately, in controlled ways, to find weaknesses.",
+    "detail": "Run experiments with a hypothesis and a small blast radius, and fix what you learn.",
+    "modes": [
+      "bottleneck",
+      "chaos"
+    ]
+  },
+  {
+    "id": "virtualization",
+    "name": "Virtualization",
+    "category": "Infrastructure",
+    "summary": "Running many virtual machines on one physical host.",
+    "detail": "Better utilization and faster provisioning than one app per physical box.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "colocation",
+    "name": "Colocation",
+    "category": "Infrastructure",
+    "summary": "Renting rack space, power and network in someone else's datacenter.",
+    "detail": "Professional facilities without building your own, but you still own the hardware.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "redundancy",
+    "name": "Redundancy",
+    "category": "Reliability",
+    "summary": "Having more than one of anything that can fail.",
+    "detail": "N+1 capacity means losing one unit doesn't hurt users.",
+    "modes": [
+      "bottleneck",
+      "chaos"
+    ]
+  },
+  {
+    "id": "cloud_computing",
+    "name": "Cloud Computing",
+    "category": "Infrastructure",
+    "summary": "Renting compute, storage and network on demand instead of owning hardware.",
+    "detail": "Capacity becomes an API call and a line on the bill. You trade capital spending and lead time for ongoing cost and dependence on a provider.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "managed_services",
+    "name": "Managed Services",
+    "category": "Infrastructure",
+    "summary": "Letting a provider run the database, queue or cache for you.",
+    "detail": "Patching, backups and failover become someone else's job. You give up some control and tuning, and you pay a premium for the convenience.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "object_storage",
+    "name": "Object Storage",
+    "category": "Data",
+    "summary": "Flat buckets of files addressed by key, built for durability and scale.",
+    "detail": "Cheap and nearly infinitely large, but not a filesystem: no appends, no renames, no locks. The right home for uploads, backups and static assets.",
+    "modes": [
+      "chaos",
+      "womm"
+    ]
+  },
+  {
+    "id": "cdn",
+    "name": "Content Delivery Network",
+    "category": "Networking",
+    "summary": "Caches of your content in many cities, close to users.",
+    "detail": "A CDN serves static and cacheable responses from the edge, cutting latency and shielding your origin from traffic spikes.",
+    "modes": [
+      "chaos",
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "availability_zones",
+    "name": "Availability Zones",
+    "category": "Reliability",
+    "summary": "Physically separate datacenters within one region.",
+    "detail": "Spreading replicas across zones means a power cut, flood or bad switch in one building doesn't take you down.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "finops",
+    "name": "FinOps",
+    "category": "Operations",
+    "summary": "Treating cloud spend as an engineering metric.",
+    "detail": "In the cloud every architecture decision has a price. Budgets, alerts, reserved capacity and limits keep a bug from becoming a bankruptcy.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "infrastructure_as_code",
+    "name": "Infrastructure as Code",
+    "category": "Operations",
+    "summary": "Describing servers and networks in versioned, reviewed files.",
+    "detail": "Environments become reproducible, reviewable and recoverable. Click-built infrastructure drifts; code-built infrastructure can be diffed.",
+    "modes": [
+      "chaos",
+      "womm"
+    ]
+  },
+  {
+    "id": "containers",
+    "name": "Containers",
+    "category": "Infrastructure",
+    "summary": "Packaging an app with its dependencies into a portable image.",
+    "detail": "A container shares the host kernel but carries its own filesystem. It fixes 'works on my machine' for libraries, but not for CPU architecture, memory limits or network.",
+    "modes": [
+      "chaos",
+      "womm"
+    ]
+  },
+  {
+    "id": "orchestration",
+    "name": "Orchestration",
+    "category": "Infrastructure",
+    "summary": "A scheduler that decides where containers run and keeps them running.",
+    "detail": "You declare the desired state (five copies, this much memory) and the orchestrator converges on it, restarting and rescheduling as machines fail.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "readiness_probes",
+    "name": "Readiness & Liveness Probes",
+    "category": "Reliability",
+    "summary": "Checks that decide whether an instance gets traffic or gets restarted.",
+    "detail": "Liveness asks 'should I restart you?'. Readiness asks 'should I send you requests yet?'. Mixing them up causes restart loops and traffic to cold instances.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "retry_storm",
+    "name": "Retry Storms",
+    "category": "Reliability",
+    "summary": "Clients retrying in lockstep, turning a blip into an outage.",
+    "detail": "Every retry is extra load on the thing that is already struggling. Exponential backoff, jitter and retry budgets keep recovery possible.",
+    "modes": [
+      "chaos",
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "ci_cd",
+    "name": "CI/CD",
+    "category": "Deployment",
+    "summary": "Automatically testing and shipping every change.",
+    "detail": "Small, frequent, automated deploys are safer than big manual ones: each change is easy to understand and easy to roll back.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "serverless",
+    "name": "Serverless Functions",
+    "category": "Infrastructure",
+    "summary": "Code that runs per request on capacity you never see.",
+    "detail": "You pay per invocation and scale to zero. In return you accept cold starts, execution limits and a design built from events.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "cold_start",
+    "name": "Cold Starts",
+    "category": "Performance",
+    "summary": "The delay while a new instance boots before serving its first request.",
+    "detail": "Scale-from-zero is cheap but the first user pays the wait. Keeping a warm pool trades money for predictable latency.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "event_driven",
+    "name": "Event-Driven Architecture",
+    "category": "Architecture",
+    "summary": "Services announce what happened; others react.",
+    "detail": "Producers don't need to know their consumers, so new features can subscribe without touching old code. The price is harder debugging and eventual consistency.",
+    "modes": [
+      "chaos",
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "event_sourcing",
+    "name": "Event Sourcing",
+    "category": "Data",
+    "summary": "Storing every change as an event and deriving state from the log.",
+    "detail": "You can replay history, audit everything and build new views later. Schemas for events are forever, and rebuilding state can be slow.",
+    "modes": [
+      "chaos",
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "edge_computing",
+    "name": "Edge Computing",
+    "category": "Infrastructure",
+    "summary": "Running code in many locations close to users.",
+    "detail": "Latency drops to a few milliseconds, but state is now spread around the planet, and consistency gets expensive.",
+    "modes": [
+      "chaos",
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "anycast",
+    "name": "Anycast & BGP",
+    "category": "Networking",
+    "summary": "One IP address announced from many places; the network picks the nearest.",
+    "detail": "The internet's routing runs on announcements between networks. Anycast spreads load and absorbs attacks, but a bad announcement can misroute the world.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "cache_poisoning",
+    "name": "Cache Poisoning",
+    "category": "Security",
+    "summary": "Getting a malicious or broken response stored in a shared cache.",
+    "detail": "If a header that changes the response isn't part of the cache key, one bad request can be served to everyone.",
+    "modes": [
+      "chaos"
+    ]
+  },
+  {
+    "id": "geo_routing",
+    "name": "Latency-Based Routing",
+    "category": "Networking",
+    "summary": "Sending each user to the nearest healthy location.",
+    "detail": "DNS or anycast steers traffic by geography and health, so users get low latency and failures route around themselves.",
+    "modes": [
+      "chaos",
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "consistent_hashing",
+    "name": "Consistent Hashing",
+    "category": "Distributed Systems",
+    "summary": "Mapping keys to nodes so adding a node only moves a few keys.",
+    "detail": "With plain modulo hashing, adding one shard reshuffles almost every key. A hash ring with virtual nodes moves only about 1/N of them.",
+    "modes": [
+      "chaos",
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "dns_ttl",
+    "name": "DNS Caching & TTL",
+    "category": "Networking",
+    "summary": "Resolvers remember answers for as long as the TTL says.",
+    "detail": "Change a record with a 24-hour TTL and some clients keep the old address for a day. Lower the TTL before a migration, not during it.",
+    "modes": [
+      "womm"
+    ]
+  },
+  {
+    "id": "tls_chain",
+    "name": "TLS Certificate Chains",
+    "category": "Security",
+    "summary": "A certificate is trusted through intermediates up to a root.",
+    "detail": "Browsers often cache or fetch missing intermediates, so a broken chain looks fine on your laptop and fails for servers, phones and scripts.",
+    "modes": [
+      "womm"
+    ]
+  },
+  {
+    "id": "ephemeral_storage",
+    "name": "Ephemeral Storage",
+    "category": "Deployment",
+    "summary": "Local disk that disappears when the instance does.",
+    "detail": "Containers and autoscaled instances are disposable. Anything written to their disk is gone on redeploy. Durable data belongs in a database or object store.",
+    "modes": [
+      "womm"
+    ]
+  },
+  {
+    "id": "cpu_architecture",
+    "name": "CPU Architectures",
+    "category": "Deployment",
+    "summary": "Binaries and images are built for a specific instruction set.",
+    "detail": "An image built on an ARM laptop won't run on an x86 server ('exec format error'). Build multi-arch images or build for the target platform.",
+    "modes": [
+      "womm"
+    ]
+  },
+  {
+    "id": "container_memory_limits",
+    "name": "Container Memory Limits",
+    "category": "Deployment",
+    "summary": "The memory ceiling the kernel enforces on a container.",
+    "detail": "Exceed it and the kernel kills the process (OOMKilled) with no stack trace. Runtimes must be told the limit, or they size their heap from the host.",
+    "modes": [
+      "womm"
+    ]
+  },
+  {
+    "id": "clock_skew",
+    "name": "Clock Skew",
+    "category": "Distributed Systems",
+    "summary": "Different machines disagree about the current time.",
+    "detail": "Tokens, certificates, caches and leases all depend on time. Keep clocks synced (NTP) and allow a little leeway when checking timestamps.",
+    "modes": [
+      "womm"
+    ]
+  },
+  {
+    "id": "reverse_proxy_headers",
+    "name": "Reverse Proxy Headers",
+    "category": "Networking",
+    "summary": "What a proxy adds, strips or rewrites before your app sees a request.",
+    "detail": "Behind a proxy, the client's scheme, host and IP arrive as forwarded headers, and some headers are dropped entirely. The app must trust the right ones.",
+    "modes": [
+      "womm"
+    ]
+  },
+  {
+    "id": "cors",
+    "name": "CORS",
+    "category": "Security",
+    "summary": "Browser rules for which origins may call an API from JavaScript.",
+    "detail": "A dev proxy makes everything same-origin, so CORS never comes up locally. In production the API must explicitly allow the site's origin.",
+    "modes": [
+      "womm"
+    ]
+  },
+  {
+    "id": "mtu",
+    "name": "MTU & Fragmentation",
+    "category": "Networking",
+    "summary": "The largest packet a network path can carry.",
+    "detail": "Tunnels and overlays add headers and shrink the usable size. If large packets are silently dropped, small requests work and big ones hang.",
+    "modes": [
+      "womm"
+    ]
+  },
+  {
+    "id": "sharding",
+    "name": "Sharding",
+    "category": "Databases",
+    "summary": "Splitting data across several databases by a shard key.",
+    "detail": "Each shard holds part of the data, so writes scale out. Cross-shard queries and transactions get hard, and the shard key decides everything.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "hot_partition",
+    "name": "Hot Partitions",
+    "category": "Databases",
+    "summary": "One shard receiving far more traffic than the rest.",
+    "detail": "A bad shard key (by date, by celebrity, by first letter) concentrates load. Hashing, salting and splitting hot keys spread it out.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "cap_theorem",
+    "name": "CAP Theorem",
+    "category": "Distributed Systems",
+    "summary": "During a network partition, choose consistency or availability.",
+    "detail": "When nodes can't talk, you either refuse some requests (CP) or accept that replicas may disagree (AP). PACELC adds: even without partitions, you trade latency for consistency.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "quorum",
+    "name": "Quorums & Leader Election",
+    "category": "Distributed Systems",
+    "summary": "Decisions need a majority so two sides can't both win.",
+    "detail": "With a majority rule, only one side of a partition can elect a leader or commit writes. The minority waits, and correctness survives.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "split_brain",
+    "name": "Split-Brain",
+    "category": "Distributed Systems",
+    "summary": "Two nodes both believe they are the primary.",
+    "detail": "Both accept writes and the data forks. Fencing tokens, quorums and leases make sure an old leader can't keep acting after it's been replaced.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "crdt",
+    "name": "CRDTs",
+    "category": "Distributed Systems",
+    "summary": "Data types that merge concurrent edits without conflicts.",
+    "detail": "Counters, sets and documents designed so replicas can accept writes independently and always converge when they sync.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "cqrs",
+    "name": "CQRS",
+    "category": "Architecture",
+    "summary": "Separate models for writing data and for reading it.",
+    "detail": "Writes go to a model built for correctness; reads come from views built for speed. The views lag behind the writes.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "outbox_pattern",
+    "name": "Transactional Outbox",
+    "category": "Distributed Systems",
+    "summary": "Writing an event in the same transaction as the data change.",
+    "detail": "Avoids the dual-write problem: either both the row and its event are saved, or neither is. A relay publishes the outbox afterwards.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "saga",
+    "name": "Sagas",
+    "category": "Distributed Systems",
+    "summary": "A long transaction split into steps, each with a compensating undo.",
+    "detail": "Across services there's no global lock. A saga runs steps in order and, if one fails, runs compensations for the ones that succeeded.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "bulkhead",
+    "name": "Bulkheads",
+    "category": "Reliability",
+    "summary": "Isolating resources so one failure can't sink everything.",
+    "detail": "Separate thread pools, connection pools or cells per dependency or customer, so a slow neighbour exhausts only its own compartment.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "multi_region",
+    "name": "Multi-Region",
+    "category": "Reliability",
+    "summary": "Running in several geographic regions.",
+    "detail": "Survives losing a whole region and puts data near users, at the cost of replication lag, conflict handling and a much bigger bill.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "slo_error_budget",
+    "name": "SLOs & Error Budgets",
+    "category": "Operations",
+    "summary": "A reliability target, and the failures you're allowed before you stop shipping.",
+    "detail": "99.9% means about 43 minutes of downtime a month. Spend the budget on releases; when it's gone, slow down and fix reliability.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "distributed_tracing",
+    "name": "Distributed Tracing",
+    "category": "Operations",
+    "summary": "Following one request across every service it touches.",
+    "detail": "Metrics say something is slow; traces say where. Without them, the loudest symptom gets blamed instead of the real cause.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "load_shedding",
+    "name": "Load Shedding",
+    "category": "Reliability",
+    "summary": "Deliberately dropping low-priority work to protect the rest.",
+    "detail": "Under overload, serving everyone badly is worse than serving most people well. Priority classes decide who waits.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "tail_latency",
+    "name": "Tail Latency",
+    "category": "Performance",
+    "summary": "The slowest 1% of requests, which most users eventually hit.",
+    "detail": "A page that calls 50 services hits each one's p99 often. Fan-out multiplies the tail; hedged requests and timeouts tame it.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "littles_law",
+    "name": "Little's Law",
+    "category": "Performance",
+    "summary": "Requests in flight = arrival rate × time in system.",
+    "detail": "If latency doubles at the same traffic, you need twice the concurrency. It's why slow dependencies exhaust connection pools.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "theory_of_constraints",
+    "name": "Theory of Constraints",
+    "category": "Architecture",
+    "summary": "A system's throughput is set by its narrowest point.",
+    "detail": "Speeding up anything that isn't the bottleneck changes nothing. Fix the bottleneck and a new one appears somewhere else. That never stops.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "feature_flags",
+    "name": "Feature Flags",
+    "category": "Deployment",
+    "summary": "Switches that turn code paths on or off without a deploy.",
+    "detail": "Ship dark, roll out gradually, and turn off an expensive feature under load. Old flags are debt; remove them.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "expand_contract",
+    "name": "Expand/Contract Migrations",
+    "category": "Databases",
+    "summary": "Changing a schema in backwards-compatible steps.",
+    "detail": "Add the new column, write to both, backfill, switch reads, then remove the old one. No step breaks the version of the code still running.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "cell_architecture",
+    "name": "Cell-Based Architecture",
+    "category": "Architecture",
+    "summary": "Many identical, independent copies of the stack, each serving a slice of users.",
+    "detail": "A bad deploy or poison request takes down one cell, not everyone. Cells also cap how big any one database must grow.",
+    "modes": [
+      "bottleneck"
+    ]
+  },
+  {
+    "id": "conways_law",
+    "name": "Conway's Law",
+    "category": "Architecture",
+    "summary": "Systems mirror the communication structure of the teams that build them.",
+    "detail": "If three teams build a compiler you get a three-pass compiler. Architecture problems are often organisation problems in disguise.",
+    "modes": [
+      "bottleneck"
+    ]
+  }
+]

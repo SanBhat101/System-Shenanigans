@@ -1,0 +1,105 @@
+{
+ "id": "c06_midnight_somewhere",
+ "order": 6,
+ "title": "It's Midnight Somewhere",
+ "tagline": "The daily report runs at midnight. Whose midnight?",
+ "reporter": "Lena, backend dev",
+ "ticket": "The 'daily sales' email should go out at midnight and include the whole day. Locally it's perfect. In production it arrives at 1 AM and is missing the last hour of sales. The query is correct!",
+ "symptom_local": "report at 00:00, covers 00:00–23:59 ✔",
+ "symptom_prod": "report at 01:00 local, missing 23:00–23:59 sales",
+ "artifacts": [
+  {
+   "id": "cron",
+   "name": "Crontab",
+   "kind": "file",
+   "local": "0 0 * * * run-daily-report",
+   "prod": "0 0 * * * run-daily-report",
+   "clue": "Both say 'midnight', but cron uses the machine's timezone."
+  },
+  {
+   "id": "clock",
+   "name": "System clock",
+   "kind": "clock",
+   "local": "TZ=Europe/Berlin (UTC+1)\ndate → Sat 28 Nov 00:00 CET",
+   "prod": "TZ=UTC\ndate → Fri 27 Nov 23:00 UTC",
+   "clue": "Production servers run in UTC, one hour behind the team's local time."
+  },
+  {
+   "id": "query",
+   "name": "Report query",
+   "kind": "file",
+   "local": "WHERE sold_at >= date_trunc('day', now() - interval '1 day')\n  AND sold_at <  date_trunc('day', now())",
+   "prod": "WHERE sold_at >= date_trunc('day', now() - interval '1 day')\n  AND sold_at <  date_trunc('day', now())",
+   "clue": "The query computes 'yesterday' using the server's notion of now() and its timezone."
+  },
+  {
+   "id": "data",
+   "name": "sold_at column",
+   "kind": "deps",
+   "local": "timestamp without time zone (stored as local time)",
+   "prod": "timestamp without time zone (stored as local time)",
+   "clue": "Timestamps are stored without a timezone, so the database can't know which midnight was meant."
+  },
+  {
+   "id": "ntp",
+   "name": "NTP sync",
+   "kind": "clock",
+   "local": "synced ✔",
+   "prod": "synced ✔ (drift 0.3ms)",
+   "clue": null
+  },
+  {
+   "id": "mail",
+   "name": "Mail queue",
+   "kind": "logs",
+   "local": "queued 00:00:02 sent 00:00:03",
+   "prod": "queued 00:00:02 UTC sent 00:00:03 UTC",
+   "clue": null
+  }
+ ],
+ "causes": [
+  {
+   "id": "tz_mismatch",
+   "text": "The server runs in UTC while the schedule and stored timestamps assume local time"
+  },
+  {
+   "id": "clock_drift",
+   "text": "The production clock has drifted"
+  },
+  {
+   "id": "mail_delay",
+   "text": "The mail queue delays delivery by an hour"
+  },
+  {
+   "id": "dst",
+   "text": "A daylight-saving bug in the query"
+  }
+ ],
+ "fixes": [
+  {
+   "id": "utc_everywhere",
+   "text": "Store timestamps as timestamptz in UTC, and schedule with an explicit business timezone (e.g. CRON_TZ=Europe/Berlin)"
+  },
+  {
+   "id": "shift_cron",
+   "text": "Change the cron to 23:00"
+  },
+  {
+   "id": "set_server_tz",
+   "text": "Set the production servers' timezone to Berlin"
+  },
+  {
+   "id": "add_hour",
+   "text": "Add an hour in the query"
+  }
+ ],
+ "solution_cause": "tz_mismatch",
+ "solution_fix": "utc_everywhere",
+ "wrong_cause_quip": "The clock is accurate to the millisecond and the mail is instant. The question is which timezone 'midnight' means.",
+ "wrong_fix_quip": "That works until daylight saving time changes or you add a server in another region. Make time explicit.",
+ "explanation": "Laptops run in local time; servers usually run in UTC. Store instants in UTC with a timezone-aware type, and give business schedules an explicit timezone instead of relying on the machine's.",
+ "par_inspections": 3,
+ "concepts": [
+  "timezones_utc"
+ ]
+}

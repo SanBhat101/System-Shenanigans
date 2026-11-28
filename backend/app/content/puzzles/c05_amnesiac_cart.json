@@ -1,0 +1,106 @@
+{
+ "id": "c05_amnesiac_cart",
+ "order": 5,
+ "title": "The Amnesiac Cart",
+ "tagline": "I add an item, refresh, and it's gone. Sometimes.",
+ "reporter": "Tomás, full-stack dev",
+ "ticket": "Shopping cart works flawlessly in dev. In production users say items vanish from their cart randomly, and they get logged out every few clicks. It's random! Can't reproduce locally.",
+ "symptom_local": "add item → refresh → cart has item ✔",
+ "symptom_prod": "add item → refresh → cart empty (≈ 2 of 3 times)",
+ "artifacts": [
+  {
+   "id": "topology",
+   "name": "Topology",
+   "kind": "topology",
+   "local": "1 × app process (npm run dev)",
+   "prod": "load balancer (round-robin) → app-1, app-2, app-3",
+   "clue": "Production runs three app instances behind a round-robin load balancer."
+  },
+  {
+   "id": "session",
+   "name": "Session config",
+   "kind": "file",
+   "local": "app.use(session({ store: new MemoryStore() }))",
+   "prod": "app.use(session({ store: new MemoryStore() }))",
+   "clue": "Sessions and carts are stored in each process's own memory."
+  },
+  {
+   "id": "lb_logs",
+   "name": "Load balancer log",
+   "kind": "logs",
+   "local": "n/a",
+   "prod": "GET /cart  → app-2  (session abc: found)\nPOST /cart → app-2 (item added)\nGET /cart  → app-3  (session abc: NOT FOUND)",
+   "clue": "Consecutive requests land on different instances, and each knows only its own sessions."
+  },
+  {
+   "id": "cookies",
+   "name": "Browser cookies",
+   "kind": "network",
+   "local": "sid=abc; Path=/; HttpOnly",
+   "prod": "sid=abc; Path=/; HttpOnly; Secure",
+   "clue": null
+  },
+  {
+   "id": "deploys",
+   "name": "Deploy history",
+   "kind": "build",
+   "local": "n/a",
+   "prod": "rolling deploy 14:02 (restarts all instances)",
+   "clue": "Every deploy restarts the instances and wipes all in-memory sessions too."
+  },
+  {
+   "id": "db",
+   "name": "Database",
+   "kind": "network",
+   "local": "carts table: unused",
+   "prod": "carts table: unused",
+   "clue": null
+  }
+ ],
+ "causes": [
+  {
+   "id": "memory_sessions",
+   "text": "Session state lives in each instance's memory, and the load balancer spreads users across instances"
+  },
+  {
+   "id": "cookies",
+   "text": "The Secure cookie flag breaks sessions"
+  },
+  {
+   "id": "db_lag",
+   "text": "Database replication lag loses cart writes"
+  },
+  {
+   "id": "browser_cache",
+   "text": "Browsers cache the empty cart page"
+  }
+ ],
+ "fixes": [
+  {
+   "id": "shared_store",
+   "text": "Move sessions to a shared store (e.g. Redis) so every instance is stateless"
+  },
+  {
+   "id": "one_instance",
+   "text": "Run a single instance in production"
+  },
+  {
+   "id": "sticky",
+   "text": "Enable sticky sessions and call it done"
+  },
+  {
+   "id": "longer_cookie",
+   "text": "Extend the cookie expiry"
+  }
+ ],
+ "solution_cause": "memory_sessions",
+ "solution_fix": "shared_store",
+ "wrong_cause_quip": "The cookie arrives fine, and the cart never touches the database. Follow one user's requests through the load balancer.",
+ "wrong_fix_quip": "That patches the symptom, but deploys and crashes will still wipe carts, or you lose your redundancy. Make the instances stateless.",
+ "explanation": "With one dev process, memory feels like a database. With several instances behind a load balancer, state must live somewhere they all share, so any instance can serve any request and restarts lose nothing.",
+ "par_inspections": 3,
+ "concepts": [
+  "stateless_services",
+  "session_store"
+ ]
+}

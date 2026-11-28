@@ -1,0 +1,98 @@
+{
+ "id": "c15_too_big_to_fit",
+ "order": 15,
+ "title": "Too Big to Fit",
+ "tagline": "Small requests fly. Big ones hang forever. No errors anywhere.",
+ "reporter": "Olu, SRE",
+ "ticket": "After moving to the new VPN-connected cluster, small API calls work but anything with a big response (product images, large JSON) just hangs until it times out. Works on my laptop, works on the old cluster. No errors in any log.",
+ "symptom_local": "GET /products?limit=500 (180 KB) → 200 in 90ms",
+ "symptom_prod": "GET /products?limit=5 → 200 · limit=500 → hangs, then timeout",
+ "artifacts": [
+  {
+   "id": "mtu",
+   "name": "Interface MTU",
+   "kind": "network",
+   "local": "en0: mtu 1500",
+   "prod": "eth0 (pod): mtu 1500\nvxlan overlay: mtu 1450\nipsec tunnel: effective ~1400",
+   "clue": "The pods believe they can send 1500-byte packets, but the overlay and VPN tunnel can only carry about 1400."
+  },
+  {
+   "id": "ping",
+   "name": "Path test",
+   "kind": "network",
+   "local": "ping -M do -s 1472 api → ok",
+   "prod": "ping -M do -s 1472 api → no reply\nping -M do -s 1350 api → ok",
+   "clue": "Full-size packets with don't-fragment set vanish; smaller ones pass."
+  },
+  {
+   "id": "icmp",
+   "name": "Firewall rules",
+   "kind": "network",
+   "local": "n/a",
+   "prod": "deny icmp any any   # 'security hardening'",
+   "clue": "ICMP is blocked, so the 'packet too big' messages that path MTU discovery depends on never arrive."
+  },
+  {
+   "id": "app",
+   "name": "Handler code",
+   "kind": "file",
+   "local": "res.json(products)",
+   "prod": "res.json(products)",
+   "clue": null
+  },
+  {
+   "id": "cpu",
+   "name": "Node metrics",
+   "kind": "topology",
+   "local": "n/a",
+   "prod": "CPU 12%, memory 40%, no errors",
+   "clue": null
+  }
+ ],
+ "causes": [
+  {
+   "id": "mtu_blackhole",
+   "text": "Large packets exceed the tunnel's MTU, and blocked ICMP stops path MTU discovery"
+  },
+  {
+   "id": "slow_db",
+   "text": "The database is slow for large queries"
+  },
+  {
+   "id": "rate_limit",
+   "text": "A rate limiter throttles large responses"
+  },
+  {
+   "id": "gzip",
+   "text": "Compression is broken in production"
+  }
+ ],
+ "fixes": [
+  {
+   "id": "fix_mtu",
+   "text": "Set the pod/overlay MTU below the tunnel's limit (or clamp TCP MSS) and allow ICMP 'fragmentation needed'"
+  },
+  {
+   "id": "paginate",
+   "text": "Limit every response to 5 items"
+  },
+  {
+   "id": "more_timeout",
+   "text": "Raise all timeouts to 5 minutes"
+  },
+  {
+   "id": "disable_vpn",
+   "text": "Send cluster traffic over the internet without the VPN"
+  }
+ ],
+ "solution_cause": "mtu_blackhole",
+ "solution_fix": "fix_mtu",
+ "wrong_cause_quip": "The server answers quickly and the CPU is idle. The response leaves the app and never fully arrives.",
+ "wrong_fix_quip": "That makes the symptom rarer and leaves every large packet still disappearing. Fix the packet size.",
+ "explanation": "Every network path has a maximum packet size. Tunnels and overlays add headers that shrink it. Normally ICMP tells the sender to use smaller packets; if ICMP is blocked, large packets silently disappear, so small requests work and big ones hang. Lower the MTU or clamp MSS, and don't block the ICMP that path MTU discovery needs.",
+ "par_inspections": 3,
+ "concepts": [
+  "mtu",
+  "container_networking"
+ ]
+}

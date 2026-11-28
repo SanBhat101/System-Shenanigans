@@ -1,0 +1,98 @@
+{
+ "id": "c10_wrong_accent",
+ "order": 10,
+ "title": "The Wrong Accent",
+ "tagline": "It runs on my laptop. It refuses to even start on the server.",
+ "reporter": "Sofia, ML engineer",
+ "ticket": "I built the image on my new laptop, pushed it, and the server won't start it. 'exec format error'. Same image, same tag. The container works perfectly on my machine!",
+ "symptom_local": "docker run model-api:1.4 → listening on :8080",
+ "symptom_prod": "exec /usr/local/bin/python: exec format error",
+ "artifacts": [
+  {
+   "id": "arch",
+   "name": "Machine architecture",
+   "kind": "build",
+   "local": "$ uname -m\narm64   (Apple Silicon laptop)",
+   "prod": "$ uname -m\nx86_64   (cloud VM)",
+   "clue": "The laptop is ARM; the server is x86."
+  },
+  {
+   "id": "manifest",
+   "name": "Image manifest",
+   "kind": "build",
+   "local": "$ docker buildx imagetools inspect model-api:1.4\nPlatform: linux/arm64",
+   "prod": "Platforms available: linux/arm64 only",
+   "clue": "The image was built for arm64 only. There's no x86 variant for the server to pull."
+  },
+  {
+   "id": "build",
+   "name": "Build command",
+   "kind": "build",
+   "local": "docker build -t model-api:1.4 . && docker push",
+   "prod": "(CI isn't used: image pushed from a laptop)",
+   "clue": "The image is built on the laptop, so it targets the laptop's architecture by default."
+  },
+  {
+   "id": "deps",
+   "name": "requirements.txt",
+   "kind": "deps",
+   "local": "numpy==2.1.0\nfastapi==0.115.0",
+   "prod": "numpy==2.1.0\nfastapi==0.115.0",
+   "clue": null
+  },
+  {
+   "id": "logs",
+   "name": "Container logs",
+   "kind": "logs",
+   "local": "INFO started",
+   "prod": "exec /usr/local/bin/python: exec format error\nBack-off restarting failed container",
+   "clue": null
+  }
+ ],
+ "causes": [
+  {
+   "id": "arch_mismatch",
+   "text": "The image was built for ARM and the server is x86"
+  },
+  {
+   "id": "corrupt_image",
+   "text": "The image got corrupted during the push"
+  },
+  {
+   "id": "python_bug",
+   "text": "The Python binary in the base image is broken"
+  },
+  {
+   "id": "missing_deps",
+   "text": "numpy isn't installed in production"
+  }
+ ],
+ "fixes": [
+  {
+   "id": "multiarch",
+   "text": "Build in CI for the target platform, or as a multi-arch image (docker buildx --platform linux/amd64,linux/arm64)"
+  },
+  {
+   "id": "arm_server",
+   "text": "Rewrite the app so it doesn't depend on CPU type"
+  },
+  {
+   "id": "repush",
+   "text": "Delete the image and push it again"
+  },
+  {
+   "id": "emulate",
+   "text": "Install an emulator on every production server"
+  }
+ ],
+ "solution_cause": "arch_mismatch",
+ "solution_fix": "multiarch",
+ "wrong_cause_quip": "The program never got as far as importing anything. The CPU didn't recognise the binary at all.",
+ "wrong_fix_quip": "The code is fine. Containers share the host's CPU, so the image has to be built for it.",
+ "explanation": "Containers package files, not CPUs. An image built on an ARM laptop contains ARM binaries, which an x86 server cannot execute. Build for the platform you deploy to, ideally in CI, or publish a multi-architecture image.",
+ "par_inspections": 3,
+ "concepts": [
+  "cpu_architecture",
+  "containers"
+ ]
+}

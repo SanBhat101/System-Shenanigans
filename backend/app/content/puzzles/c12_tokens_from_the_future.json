@@ -1,0 +1,97 @@
+{
+ "id": "c12_tokens_from_the_future",
+ "order": 12,
+ "title": "Tokens From the Future",
+ "tagline": "Your login is valid. Starting in about ninety seconds.",
+ "reporter": "Lena, security engineer",
+ "ticket": "Users log in successfully and then get 401 'token not yet valid' on the very next request, but only sometimes, and only through one of our API servers. Everything works locally. The auth code hasn't changed in a year.",
+ "symptom_local": "login → token → GET /me 200",
+ "symptom_prod": "login → token → GET /me 401 'nbf in the future' (via api-3 only)",
+ "artifacts": [
+  {
+   "id": "clock",
+   "name": "Server clocks",
+   "kind": "clock",
+   "local": "laptop: 14:02:10 (synced)",
+   "prod": "auth-1: 14:02:10\napi-1: 14:02:10\napi-2: 14:02:11\napi-3: 14:00:41   ← 89s behind",
+   "clue": "api-3's clock is 89 seconds behind the auth server that issues tokens."
+  },
+  {
+   "id": "token",
+   "name": "Token claims",
+   "kind": "file",
+   "local": "iat: 14:02:10  nbf: 14:02:10  exp: 14:17:10",
+   "prod": "iat: 14:02:10  nbf: 14:02:10  exp: 14:17:10\napi-3 thinks now = 14:00:41 → nbf is in the future",
+   "clue": "The token is 'not before 14:02:10', which is still in api-3's future."
+  },
+  {
+   "id": "ntp",
+   "name": "Time sync service",
+   "kind": "clock",
+   "local": "timesyncd: active, synced",
+   "prod": "api-3: chronyd inactive (disabled in custom image)\napi-1,2: chronyd active",
+   "clue": "Time sync is disabled on api-3, so its clock drifts freely."
+  },
+  {
+   "id": "lb",
+   "name": "Load balancer",
+   "kind": "topology",
+   "local": "n/a",
+   "prod": "round-robin across api-1, api-2, api-3",
+   "clue": null
+  },
+  {
+   "id": "lib",
+   "name": "JWT library config",
+   "kind": "file",
+   "local": "leeway: 0",
+   "prod": "leeway: 0",
+   "clue": null
+  }
+ ],
+ "causes": [
+  {
+   "id": "clock_skew",
+   "text": "api-3's clock has drifted because time sync is disabled"
+  },
+  {
+   "id": "short_expiry",
+   "text": "Tokens expire too quickly"
+  },
+  {
+   "id": "key_rotation",
+   "text": "The signing key was rotated"
+  },
+  {
+   "id": "lb_sticky",
+   "text": "The load balancer isn't sticky"
+  }
+ ],
+ "fixes": [
+  {
+   "id": "ntp_leeway",
+   "text": "Enable NTP on every host (bake it into the image) and allow a small leeway (e.g. 30s) when validating time claims"
+  },
+  {
+   "id": "longer_tokens",
+   "text": "Make tokens last 24 hours"
+  },
+  {
+   "id": "drop_nbf",
+   "text": "Stop checking time claims entirely"
+  },
+  {
+   "id": "sticky_sessions",
+   "text": "Enable sticky sessions"
+  }
+ ],
+ "solution_cause": "clock_skew",
+ "solution_fix": "ntp_leeway",
+ "wrong_cause_quip": "The token isn't expired, it's 'not yet valid'. Someone thinks it's earlier than it is.",
+ "wrong_fix_quip": "That hides the symptom on one path. Clocks drive certificates, caches and leases too: sync the clock.",
+ "explanation": "Distributed systems quietly depend on machines agreeing about time: tokens, certificates, caches, leases, logs. Keep every host synced with NTP and allow a small leeway when comparing timestamps from another machine.",
+ "par_inspections": 3,
+ "concepts": [
+  "clock_skew"
+ ]
+}

@@ -1,0 +1,106 @@
+{
+ "id": "c03_localhost_is_a_lie",
+ "order": 3,
+ "title": "Localhost Is a Lie",
+ "tagline": "The database is on localhost. It's always been on localhost.",
+ "reporter": "Jun, platform engineer",
+ "ticket": "I containerized the API. On my laptop it connects to Postgres fine. Inside docker compose the API crash-loops with 'connection refused 127.0.0.1:5432'. Postgres is running, I checked!",
+ "symptom_local": "api → postgres://localhost:5432 ✔ connected",
+ "symptom_prod": "api container → ECONNREFUSED 127.0.0.1:5432 (restart #14)",
+ "artifacts": [
+  {
+   "id": "config",
+   "name": "DB config",
+   "kind": "env",
+   "local": "DB_HOST=localhost",
+   "prod": "DB_HOST=localhost",
+   "clue": "Both environments point at localhost."
+  },
+  {
+   "id": "compose",
+   "name": "docker-compose.yml",
+   "kind": "topology",
+   "local": "(not used: Postgres installed on the laptop)",
+   "prod": "services:\n  api:  { build: ., environment: { DB_HOST: localhost } }\n  db:   { image: postgres:17 }",
+   "clue": "In compose, the database is a separate service called 'db'."
+  },
+  {
+   "id": "netns",
+   "name": "Network namespaces",
+   "kind": "network",
+   "local": "laptop: one network → localhost = laptop = where Postgres runs",
+   "prod": "api container: its own network namespace → localhost = the api container itself",
+   "clue": "Inside a container, localhost is that container. Nothing listens on 5432 inside the api container."
+  },
+  {
+   "id": "pg",
+   "name": "Postgres status",
+   "kind": "logs",
+   "local": "postgres: listening on 127.0.0.1:5432",
+   "prod": "db-1 | database system is ready to accept connections",
+   "clue": null
+  },
+  {
+   "id": "dns",
+   "name": "Service DNS",
+   "kind": "network",
+   "local": "n/a",
+   "prod": "api$ getent hosts db → 172.18.0.2",
+   "clue": "The 'db' name resolves to the database container on the compose network."
+  },
+  {
+   "id": "image",
+   "name": "Image size",
+   "kind": "build",
+   "local": "n/a",
+   "prod": "api:latest 184MB",
+   "clue": null
+  }
+ ],
+ "causes": [
+  {
+   "id": "container_localhost",
+   "text": "Inside the container, localhost refers to the API container, not the database"
+  },
+  {
+   "id": "pg_not_ready",
+   "text": "Postgres starts too slowly"
+  },
+  {
+   "id": "firewall",
+   "text": "A host firewall blocks port 5432"
+  },
+  {
+   "id": "wrong_password",
+   "text": "The database password is wrong"
+  }
+ ],
+ "fixes": [
+  {
+   "id": "service_name",
+   "text": "Set DB_HOST=db (the compose service name) via environment config"
+  },
+  {
+   "id": "host_network",
+   "text": "Run everything with network_mode: host"
+  },
+  {
+   "id": "sleep",
+   "text": "Add sleep 30 before the API starts"
+  },
+  {
+   "id": "bundle_pg",
+   "text": "Install Postgres inside the API image"
+  }
+ ],
+ "solution_cause": "container_localhost",
+ "solution_fix": "service_name",
+ "wrong_cause_quip": "Postgres says it's ready, and 'connection refused' isn't an auth error. Ask yourself whose localhost this is.",
+ "wrong_fix_quip": "That would make the symptom go away by breaking isolation. Use the network the way it was designed.",
+ "explanation": "Each container gets its own network namespace. Reach other services by their service name on the shared network, and supply that host through environment config.",
+ "par_inspections": 3,
+ "concepts": [
+  "container_networking",
+  "twelve_factor_config"
+ ]
+}

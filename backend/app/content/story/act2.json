@@ -1,0 +1,1149 @@
+{
+ "id": "act2",
+ "order": 2,
+ "title": "Act II: Partition Lines",
+ "subtitle": "Two star systems. One fragile link. Two leaders who both think they're in charge.",
+ "next_act": "act3",
+ "carry": true,
+ "start": "a2_s01_aftermath",
+ "start_metrics": {
+  "speed": 55,
+  "throughput": 50,
+  "consistency": 55,
+  "availability": 55,
+  "budget": 60,
+  "maintainability": 55,
+  "morale": 60
+ },
+ "start_architecture": {},
+ "components": [
+  {
+   "id": "cdn",
+   "name": "CDN",
+   "tier": "edge",
+   "capacity": 0,
+   "blurb": "Cached pages close to every user."
+  },
+  {
+   "id": "region",
+   "name": "Tessaly Region",
+   "tier": "edge",
+   "capacity": 0,
+   "blurb": "A second copy of Beacon across the Divide."
+  },
+  {
+   "id": "read_model",
+   "name": "Read Model",
+   "tier": "cache",
+   "capacity": 0,
+   "blurb": "A view shaped for reading, fed by events."
+  },
+  {
+   "id": "shard",
+   "name": "Shards",
+   "tier": "data",
+   "capacity": 0,
+   "blurb": "Slices of the data. The shard key decides their fate."
+  },
+  {
+   "id": "event_log",
+   "name": "Event Log",
+   "tier": "async",
+   "capacity": 0,
+   "blurb": "Every change, in order, for anyone who needs it."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "a2_s01_aftermath",
+   "kind": "dialog",
+   "title": "The Morning After",
+   "backdrop": "dawn",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "Three weeks after the Festival, Beacon carries more than greetings. Cargo manifests, contracts and the savings of forty worlds now flow through it."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Success has a weight, Architect. Every manifest is a write, and every write still lands on one primary database."
+    },
+    {
+     "speaker": "Otto",
+     "text": "The write graph looks the way the read graph did before the Festival. I've learned that this is a bad shape."
+    },
+    {
+     "speaker": "Sela Shard",
+     "text": "Sela Shard, data engineer, on loan from the Order's archive on Mira. I've split bigger databases than this one. Say the word."
+    }
+   ],
+   "choices": [
+    {
+     "id": "shard",
+     "text": "Split the data across four shards.",
+     "outcome": "Sela starts drawing seams through the schema. From now on every query has to ask a new question first: which shard?",
+     "effects": {
+      "throughput": 12,
+      "maintainability": -8,
+      "budget": -8
+     },
+     "add": {
+      "shard": 4
+     },
+     "flags": [
+      "sharding"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s02_shard_key",
+     "faction": "order"
+    },
+    {
+     "id": "big_db2",
+     "text": "Buy an even bigger primary. It worked last time.",
+     "outcome": "The largest database machine in the quadrant arrives on a cargo hauler. Writes breathe again. There is no bigger machine after this one.",
+     "effects": {
+      "budget": -15,
+      "throughput": 8
+     },
+     "add": {},
+     "flags": [
+      "big_db2"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s03_hotspot",
+     "faction": "neutral"
+    },
+    {
+     "id": "archive",
+     "text": "Move old manifests to cold storage and keep the primary lean.",
+     "outcome": "Half the table moves to the archive. Writes are still one machine's job, but it's a calmer machine.",
+     "effects": {
+      "speed": 6,
+      "throughput": 4,
+      "consistency": -3
+     },
+     "add": {},
+     "flags": [
+      "archival"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s03_hotspot",
+     "faction": "neutral"
+    }
+   ],
+   "concepts": [
+    "sharding",
+    "vertical_scaling"
+   ]
+  },
+  {
+   "id": "a2_s02_shard_key",
+   "kind": "dialog",
+   "title": "Choosing the Seam",
+   "backdrop": "database",
+   "lines": [
+    {
+     "speaker": "Sela Shard",
+     "text": "A shard key is forever. Choose the wrong one and you'll spend a year migrating off it."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Think about how your users behave, not just how your tables look."
+    },
+    {
+     "speaker": "Otto",
+     "text": "Can't we split it alphabetically? A to F, G to M, and so on?"
+    },
+    {
+     "speaker": "Sela Shard",
+     "text": "We could. Then every captain named Zephyr would share one very lonely server."
+    }
+   ],
+   "choices": [
+    {
+     "id": "by_world",
+     "text": "Shard by home world. Each world's data lives together.",
+     "outcome": "Clean and intuitive: Tessaly's data lives on the Tessaly shard, and a query about one world never crosses a seam. Busy worlds get busy shards.",
+     "effects": {
+      "speed": 8,
+      "maintainability": 5
+     },
+     "add": {},
+     "flags": [
+      "shard_by_world"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s03_hotspot",
+     "faction": "neutral"
+    },
+    {
+     "id": "by_hash",
+     "text": "Hash the account ID and spread accounts evenly.",
+     "outcome": "Load spreads evenly across four shards. Adding a fifth shard later will reshuffle almost every key.",
+     "effects": {
+      "throughput": 8,
+      "maintainability": -3
+     },
+     "add": {},
+     "flags": [
+      "shard_hash"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s03_hotspot",
+     "faction": "neutral"
+    },
+    {
+     "id": "ring",
+     "text": "Consistent hashing on a ring, with virtual nodes.",
+     "outcome": "More moving parts today. But when you add shards later, only a sliver of keys has to move.",
+     "effects": {
+      "throughput": 8,
+      "maintainability": 4,
+      "budget": -5,
+      "morale": -3
+     },
+     "add": {},
+     "flags": [
+      "shard_ring"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s03_hotspot",
+     "faction": "order"
+    }
+   ],
+   "concepts": [
+    "hot_partition",
+    "consistent_hashing"
+   ]
+  },
+  {
+   "id": "a2_s03_hotspot",
+   "kind": "dialog",
+   "title": "Lady Hotspot",
+   "backdrop": "syndicate",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "On Tessaly, the Singer posts a single line: 'Meet me on Beacon tonight.' Two billion fans press refresh."
+    },
+    {
+     "speaker": "Lady Hotspot",
+     "text": "I am Lady Hotspot of the Entropy Syndicate. I don't need an army. I need one key that everyone wants at once."
+    },
+    {
+     "speaker": "Rhea Failover",
+     "text": "One record is taking more traffic than the rest of the database combined. Whatever it lives on is melting."
+    }
+   ],
+   "choices": [
+    {
+     "id": "salt",
+     "text": "Split the hot key: salt it across shards and merge on read.",
+     "outcome": "The Singer's feed is now eight keys on four shards, merged when read. Lady Hotspot hisses and withdraws.",
+     "effects": {
+      "throughput": 10,
+      "maintainability": -5
+     },
+     "add": {},
+     "flags": [
+      "salted_keys"
+     ],
+     "requires": [
+      "sharding"
+     ],
+     "forbids": [],
+     "next": "a2_s04_divide",
+     "faction": "order"
+    },
+    {
+     "id": "edge_cache",
+     "text": "Serve the hot feed from a CDN, cached for ten seconds.",
+     "outcome": "Fans see a feed up to ten seconds old. Nobody minds. The database sees one request every ten seconds instead of millions.",
+     "effects": {
+      "speed": 10,
+      "consistency": -6,
+      "budget": -6
+     },
+     "add": {
+      "cdn": 1
+     },
+     "flags": [
+      "hot_cache"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s04_divide",
+     "faction": "neutral"
+    },
+    {
+     "id": "throttle",
+     "text": "Rate-limit the Singer's fans.",
+     "outcome": "Fans get 'please wait'. They are not patient people. Trust in Beacon dips across Tessaly.",
+     "effects": {
+      "availability": -6,
+      "morale": -4
+     },
+     "add": {},
+     "flags": [
+      "fan_throttle"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s04_divide",
+     "faction": "neutral"
+    }
+   ],
+   "concepts": [
+    "hot_partition",
+    "cdn"
+   ]
+  },
+  {
+   "id": "a2_s04_divide",
+   "kind": "dialog",
+   "title": "Across the Kel Divide",
+   "backdrop": "divide",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "Tessaly is forty light-milliseconds from Kel. Every request from there crosses the Divide link, and waits."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Forty milliseconds there and forty back, on every query. The Tessalians deserve a relay of their own."
+    },
+    {
+     "speaker": "Rhea Failover",
+     "text": "A second region means a second copy of everything. And two copies can disagree."
+    }
+   ],
+   "choices": [
+    {
+     "id": "active_passive",
+     "text": "Open a Tessaly region as a warm standby: one primary, one follower.",
+     "outcome": "Tessaly reads locally; writes still cross the Divide to the primary at Kel. Failover is possible, if someone decides when.",
+     "effects": {
+      "availability": 10,
+      "speed": 6,
+      "budget": -10
+     },
+     "add": {
+      "region": 1
+     },
+     "flags": [
+      "active_passive"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s05_cap",
+     "faction": "order"
+    },
+    {
+     "id": "active_active",
+     "text": "Open a Tessaly region that accepts writes too: active-active.",
+     "outcome": "Both regions take writes. Tessalians are delighted. The replication engineers have stopped smiling.",
+     "effects": {
+      "speed": 14,
+      "availability": 10,
+      "consistency": -10,
+      "budget": -14
+     },
+     "add": {
+      "region": 1
+     },
+     "flags": [
+      "active_active"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s05_cap",
+     "faction": "neutral"
+    },
+    {
+     "id": "cdn_only",
+     "text": "No second region. Put a CDN on Tessaly and keep one source of truth.",
+     "outcome": "Cached pages are fast on Tessaly. Writes still cross the Divide, and if the link breaks, Tessaly is on its own.",
+     "effects": {
+      "speed": 6,
+      "budget": -4,
+      "consistency": 4
+     },
+     "add": {
+      "cdn": 1
+     },
+     "flags": [
+      "cdn_only"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s05_cap",
+     "faction": "neutral"
+    }
+   ],
+   "concepts": [
+    "multi_region",
+    "replication_lag"
+   ]
+  },
+  {
+   "id": "a2_s05_cap",
+   "kind": "dialog",
+   "title": "The Consistency Question",
+   "backdrop": "council",
+   "lines": [
+    {
+     "speaker": "Vera Quorum",
+     "text": "One day the Divide link will fail. Not if. When. And on that day, each side of the Divide will have to decide alone."
+    },
+    {
+     "speaker": "Sela Shard",
+     "text": "If Tessaly can't reach Kel, does it keep taking writes and risk the two sides disagreeing? Or does it refuse, and stay correct but unavailable?"
+    },
+    {
+     "speaker": "Otto",
+     "text": "Can we have both?"
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Not during a partition. It's one of the oldest laws there is."
+    }
+   ],
+   "choices": [
+    {
+     "id": "quorum",
+     "text": "Choose consistency. Writes need a majority; the minority side refuses.",
+     "outcome": "When the link breaks, whichever side holds the majority carries on. The other side politely says 'try again later'.",
+     "effects": {
+      "consistency": 12,
+      "availability": -6
+     },
+     "add": {},
+     "flags": [
+      "quorum"
+     ],
+     "requires": [],
+     "forbids": [
+      "cdn_only"
+     ],
+     "next": "a2_s06_twins",
+     "faction": "order"
+    },
+    {
+     "id": "lww",
+     "text": "Choose availability. Both sides accept writes; the latest timestamp wins.",
+     "outcome": "Nobody is ever refused. When the sides reconcile, some writes quietly lose to a later timestamp.",
+     "effects": {
+      "availability": 10,
+      "consistency": -10
+     },
+     "add": {},
+     "flags": [
+      "lww"
+     ],
+     "requires": [],
+     "forbids": [
+      "cdn_only"
+     ],
+     "next": "a2_s06_twins",
+     "faction": "neutral"
+    },
+    {
+     "id": "crdt",
+     "text": "Choose availability, with data types that merge safely (CRDTs).",
+     "outcome": "Counters, sets and cargo lists that can be edited on both sides and always converge. They're harder to design, and some data doesn't fit them.",
+     "effects": {
+      "availability": 8,
+      "consistency": 4,
+      "maintainability": -8,
+      "budget": -6
+     },
+     "add": {},
+     "flags": [
+      "crdt"
+     ],
+     "requires": [
+      "active_active"
+     ],
+     "forbids": [],
+     "next": "a2_s06_twins",
+     "faction": "neutral"
+    },
+    {
+     "id": "single_truth",
+     "text": "Keep one source of truth. In a split, Tessaly reads cached pages only.",
+     "outcome": "Correctness is never in doubt. During a split, Tessaly can look but not touch.",
+     "effects": {
+      "consistency": 8,
+      "availability": -4
+     },
+     "add": {},
+     "flags": [
+      "single_truth"
+     ],
+     "requires": [
+      "cdn_only"
+     ],
+     "forbids": [],
+     "next": "a2_s06_twins",
+     "faction": "neutral"
+    }
+   ],
+   "concepts": [
+    "cap_theorem",
+    "quorum",
+    "crdt",
+    "eventual_consistency"
+   ]
+  },
+  {
+   "id": "a2_s06_twins",
+   "kind": "dialog",
+   "title": "The Twins of Split-Brain",
+   "backdrop": "syndicate",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "Two figures step out of the replication logs, identical to the last byte."
+    },
+    {
+     "speaker": "Primus",
+     "text": "I am the leader."
+    },
+    {
+     "speaker": "Secundus",
+     "text": "No. I am the leader. And we will both keep writing."
+    },
+    {
+     "speaker": "Rhea Failover",
+     "text": "They're after failover. When a primary goes quiet, whoever takes over had better be the only one who does."
+    }
+   ],
+   "choices": [
+    {
+     "id": "fencing",
+     "text": "Leader leases with fencing tokens: a deposed leader's writes are rejected.",
+     "outcome": "Every write carries the leader's token. An old leader that wakes up late finds its writes refused at the door.",
+     "effects": {
+      "consistency": 10,
+      "maintainability": -4
+     },
+     "add": {},
+     "flags": [
+      "fencing"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s07_views",
+     "faction": "order"
+    },
+    {
+     "id": "manual",
+     "text": "No automatic failover. A human on call decides.",
+     "outcome": "Safe, slow, and dependent on someone answering a page at 3 a.m.",
+     "effects": {
+      "consistency": 6,
+      "availability": -6,
+      "morale": -5
+     },
+     "add": {},
+     "flags": [
+      "manual_failover"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s07_views",
+     "faction": "neutral"
+    },
+    {
+     "id": "naive",
+     "text": "Fail over the moment heartbeats stop.",
+     "outcome": "Failover in two seconds flat. Unless the old primary was only slow, not dead...",
+     "effects": {
+      "availability": 8,
+      "consistency": -8
+     },
+     "add": {},
+     "flags": [
+      "naive_failover"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s07_views",
+     "faction": "syndicate"
+    }
+   ],
+   "concepts": [
+    "split_brain",
+    "quorum"
+   ]
+  },
+  {
+   "id": "a2_s07_views",
+   "kind": "dialog",
+   "title": "The Council Wants Everything",
+   "backdrop": "council",
+   "lines": [
+    {
+     "speaker": "Councillor Ammet",
+     "text": "The Council wants a live map of every cargo ship on Beacon, updated every second."
+    },
+    {
+     "speaker": "Sela Shard",
+     "text": "That query touches every shard and joins five tables. On a good day it takes eleven seconds."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "The shape you write data in doesn't have to be the shape you read it in."
+    }
+   ],
+   "choices": [
+    {
+     "id": "cqrs",
+     "text": "Build a read model: project every write into a view shaped for the map (CQRS).",
+     "outcome": "The map now reads from its own table, updated by events a moment after each write. It's fast, and always slightly behind.",
+     "effects": {
+      "speed": 10,
+      "consistency": -5,
+      "maintainability": -4,
+      "budget": -6
+     },
+     "add": {
+      "read_model": 1
+     },
+     "flags": [
+      "cqrs"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s08_dual",
+     "faction": "order"
+    },
+    {
+     "id": "scatter",
+     "text": "Scatter-gather: query every shard in parallel and merge.",
+     "outcome": "It works, at the speed of the slowest shard, and it gets slower with every shard you add.",
+     "effects": {
+      "speed": -4,
+      "throughput": -6
+     },
+     "add": {},
+     "flags": [
+      "scatter"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s08_dual",
+     "faction": "neutral"
+    },
+    {
+     "id": "slow_map",
+     "text": "Run it against the replicas and let it be slow.",
+     "outcome": "The Council gets a map that refreshes every eleven seconds and an architect who stops answering their messages.",
+     "effects": {
+      "speed": -6,
+      "morale": -3
+     },
+     "add": {},
+     "flags": [
+      "slow_map"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s08_dual",
+     "faction": "neutral"
+    }
+   ],
+   "concepts": [
+    "cqrs",
+    "read_replicas"
+   ]
+  },
+  {
+   "id": "a2_s08_dual",
+   "kind": "dialog",
+   "title": "Lord N+1's Second Gift",
+   "backdrop": "syndicate",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "A familiar figure returns, carrying a gift tied with two ribbons."
+    },
+    {
+     "speaker": "Lord N+1",
+     "text": "Remember me? I've changed. Here: whenever you save a manifest, simply publish an event as well. Two calls. What could go wrong?"
+    },
+    {
+     "speaker": "Sela Shard",
+     "text": "If the save succeeds and the publish fails, the read models and the customs office never hear about it. If the publish succeeds and the save fails, they hear about something that never happened."
+    }
+   ],
+   "choices": [
+    {
+     "id": "outbox",
+     "text": "Transactional outbox: write the event in the same transaction, publish it afterwards.",
+     "outcome": "The row and its event are saved together or not at all. A relay publishes the outbox. Lord N+1 looks genuinely hurt.",
+     "effects": {
+      "consistency": 10,
+      "maintainability": -3,
+      "speed": -2
+     },
+     "add": {
+      "event_log": 1
+     },
+     "flags": [
+      "outbox",
+      "event_backbone"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s09_saga",
+     "faction": "order"
+    },
+    {
+     "id": "dual",
+     "text": "Accept the gift: save, then publish.",
+     "outcome": "Fast and simple. Somewhere, very occasionally, an event goes missing, and nobody will know which one.",
+     "effects": {
+      "speed": 6,
+      "consistency": -10
+     },
+     "add": {},
+     "flags": [
+      "dual_write"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s09_saga",
+     "faction": "syndicate"
+    },
+    {
+     "id": "cdc",
+     "text": "Change data capture: stream the database's own log as events.",
+     "outcome": "Every committed change becomes an event, straight from the transaction log. It's another system to run, but nothing is missed.",
+     "effects": {
+      "consistency": 8,
+      "budget": -8,
+      "maintainability": -4
+     },
+     "add": {
+      "event_log": 1
+     },
+     "flags": [
+      "cdc",
+      "event_backbone"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s09_saga",
+     "faction": "neutral"
+    }
+   ],
+   "concepts": [
+    "outbox_pattern",
+    "event_driven",
+    "event_sourcing"
+   ]
+  },
+  {
+   "id": "a2_s09_saga",
+   "kind": "dialog",
+   "title": "The Cargo Contract",
+   "backdrop": "database",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "A single cargo booking now touches three services, Cargo, Payments and Customs, each with its own database."
+    },
+    {
+     "speaker": "Otto",
+     "text": "Payment went through, customs rejected it, and the cargo bay is reserved forever. Is that a feature?"
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "There's no lock that spans three databases and two star systems. You need another way to stay correct."
+    }
+   ],
+   "choices": [
+    {
+     "id": "saga",
+     "text": "A saga: run each step in turn, and on failure run compensating undos.",
+     "outcome": "Reserve, charge, clear customs. If customs says no, refund and release. Every step knows how to take itself back.",
+     "effects": {
+      "consistency": 10,
+      "maintainability": -6
+     },
+     "add": {},
+     "flags": [
+      "saga"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s10_neighbor",
+     "faction": "order"
+    },
+    {
+     "id": "two_pc",
+     "text": "Two-phase commit across all three services.",
+     "outcome": "Correct and simple to reason about, as long as the coordinator and the network never fail halfway through.",
+     "effects": {
+      "consistency": 8,
+      "availability": -8,
+      "speed": -5
+     },
+     "add": {},
+     "flags": [
+      "two_pc"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s10_neighbor",
+     "faction": "neutral"
+    },
+    {
+     "id": "hope",
+     "text": "Call them in order and hope.",
+     "outcome": "Most bookings work. The ones that don't become support tickets, then lawyers.",
+     "effects": {
+      "speed": 6,
+      "consistency": -12
+     },
+     "add": {},
+     "flags": [
+      "hope"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s10_neighbor",
+     "faction": "syndicate"
+    }
+   ],
+   "concepts": [
+    "saga",
+    "idempotency"
+   ]
+  },
+  {
+   "id": "a2_s10_neighbor",
+   "kind": "dialog",
+   "title": "The Slow Neighbour",
+   "backdrop": "traffic",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "Tessaly Customs upgrades its systems. Every customs check now takes eight seconds instead of eighty milliseconds."
+    },
+    {
+     "speaker": "Rhea Failover",
+     "text": "All our request threads are waiting on customs. Two hundred threads, all asleep. Cargo, payments, even login are starting to stall."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "When a dependency slows down, the work in flight piles up behind it. One slow neighbour can stop the whole street."
+    }
+   ],
+   "choices": [
+    {
+     "id": "breakers",
+     "text": "Circuit breakers with tight timeouts: fail fast while customs is sick.",
+     "outcome": "After a few slow calls the breaker opens. Bookings queue for customs later, and everything else keeps moving.",
+     "effects": {
+      "availability": 10,
+      "maintainability": -3
+     },
+     "add": {},
+     "flags": [
+      "breakers"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s11_eve",
+     "faction": "order"
+    },
+    {
+     "id": "bulkheads",
+     "text": "Bulkheads: customs calls get their own small thread pool.",
+     "outcome": "Customs can exhaust its own pool and nothing else. The rest of Beacon doesn't notice.",
+     "effects": {
+      "availability": 8,
+      "budget": -4
+     },
+     "add": {},
+     "flags": [
+      "bulkheads"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s11_eve",
+     "faction": "neutral"
+    },
+    {
+     "id": "big_pools",
+     "text": "Raise the thread pool to two thousand.",
+     "outcome": "More threads, more memory, more waiting. The pile-up just gets bigger before it falls over.",
+     "effects": {
+      "throughput": 4,
+      "availability": -8
+     },
+     "add": {},
+     "flags": [
+      "big_pools"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_s11_eve",
+     "faction": "syndicate"
+    }
+   ],
+   "concepts": [
+    "circuit_breaker",
+    "bulkhead",
+    "retry_storm"
+   ]
+  },
+  {
+   "id": "a2_s11_eve",
+   "kind": "dialog",
+   "title": "The Alignment",
+   "backdrop": "festival",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "In three days the moons of Kel and Tessaly align, and solar wind will sever the Divide link for hours. The Syndicate has been waiting for this."
+    },
+    {
+     "speaker": "Primus",
+     "text": "When the link falls, we will each rule one side."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Prepare as you see fit, Architect. This time the enemy isn't traffic. It's the gap between your copies."
+    }
+   ],
+   "choices": [
+    {
+     "id": "game_day",
+     "text": "Run a game day: cut the link on purpose tonight and watch what breaks.",
+     "outcome": "You cut the link at 21:00. Three things break that nobody expected. By midnight, all three are fixed.",
+     "effects": {
+      "morale": -4,
+      "availability": 6,
+      "maintainability": 4
+     },
+     "add": {},
+     "flags": [
+      "game_day"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_boss",
+     "faction": "order"
+    },
+    {
+     "id": "runbook",
+     "text": "Write the runbook: who does what, minute by minute, during a split.",
+     "outcome": "Every role, every command, every decision point, written down while everyone is calm.",
+     "effects": {
+      "maintainability": 6,
+      "morale": 3
+     },
+     "add": {},
+     "flags": [
+      "runbook"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_boss",
+     "faction": "neutral"
+    },
+    {
+     "id": "more_shards",
+     "text": "Add two more shards and hope capacity covers it.",
+     "outcome": "More capacity, more seams. Sela rebalances through the night.",
+     "effects": {
+      "throughput": 8,
+      "budget": -10
+     },
+     "add": {
+      "shard": 2
+     },
+     "flags": [
+      "more_shards"
+     ],
+     "requires": [
+      "sharding"
+     ],
+     "forbids": [],
+     "next": "a2_boss",
+     "faction": "neutral"
+    },
+    {
+     "id": "rest",
+     "text": "Do nothing special. Links rarely fail for long.",
+     "outcome": "Everyone gets a quiet evening. The Twins smile.",
+     "effects": {
+      "morale": 4,
+      "budget": 4
+     },
+     "add": {},
+     "flags": [
+      "complacent"
+     ],
+     "requires": [],
+     "forbids": [],
+     "next": "a2_boss",
+     "faction": "syndicate"
+    }
+   ],
+   "concepts": [
+    "chaos_engineering"
+   ]
+  },
+  {
+   "id": "a2_boss",
+   "kind": "boss",
+   "title": "Split-Brain",
+   "backdrop": "boss",
+   "boss": "split_brain",
+   "concepts": [
+    "split_brain",
+    "cap_theorem",
+    "multi_region"
+   ],
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "The moons align. At 03:12 the Divide link goes dark."
+    },
+    {
+     "speaker": "Primus",
+     "text": "Now there are two of everything."
+    },
+    {
+     "speaker": "Secundus",
+     "text": "Which one is true?"
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Your copies are on their own now. Let's see what they believe."
+    }
+   ],
+   "on_victory": "a2_end_victory",
+   "on_pyrrhic": "a2_end_pyrrhic",
+   "on_defeat": "a2_end_defeat"
+  },
+  {
+   "id": "a2_end_victory",
+   "kind": "ending",
+   "title": "One Truth, Two Worlds",
+   "backdrop": "dawn",
+   "result": "victory",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "When the link returns, Kel and Tessaly compare notes, and agree. Not one manifest is lost. The Twins dissolve into a single, confused log line."
+    },
+    {
+     "speaker": "Sela Shard",
+     "text": "Reconciliation finished in four seconds. I've waited my whole career to say that."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "You chose your trade-offs before the crisis, not during it. That's the whole craft."
+    }
+   ],
+   "cliffhanger": [
+    {
+     "speaker": "Narrator",
+     "text": "In the hush after the Alignment, Dex Tracer of the Order's observability corps sends a single message: 'Something is moving through Beacon that none of our dashboards can see.'"
+    },
+    {
+     "speaker": "???",
+     "text": "You fixed the seams, Architect. Clever. But I don't live in the seams. I live wherever you are narrowest. Right now, that is your {weakest}."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The Big Bottleneck has stopped hiding. Act III: The Narrowest Point."
+    }
+   ],
+   "concepts": []
+  },
+  {
+   "id": "a2_end_pyrrhic",
+   "kind": "ending",
+   "title": "Reconciled, Mostly",
+   "backdrop": "dawn",
+   "result": "pyrrhic",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "The link returns. Most records agree. Some don't, and an army of clerks spends a week deciding which cargo ship really docked where."
+    },
+    {
+     "speaker": "Rhea Failover",
+     "text": "We kept flying. Half the instruments were lying to us, but we kept flying."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "Write the postmortem tonight, while everyone still remembers the details."
+    }
+   ],
+   "cliffhanger": [
+    {
+     "speaker": "Narrator",
+     "text": "Deep in the reconciliation logs, one conflict refuses to resolve. It rewrites itself every time someone looks at it."
+    },
+    {
+     "speaker": "???",
+     "text": "You felt that, didn't you? The strain in your {weakest}. I was testing it. Next time I won't be testing."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The Big Bottleneck is gathering strength. Act III: The Narrowest Point."
+    }
+   ],
+   "concepts": []
+  },
+  {
+   "id": "a2_end_defeat",
+   "kind": "ending",
+   "title": "Two Histories",
+   "backdrop": "outage",
+   "result": "defeat",
+   "lines": [
+    {
+     "speaker": "Narrator",
+     "text": "When the link returns, Kel and Tessaly each have their own story of the last six hours, and both are signed and certain. Beacon now has two pasts."
+    },
+    {
+     "speaker": "Otto",
+     "text": "I tried to merge them. The merge tool asked me which universe I preferred."
+    },
+    {
+     "speaker": "Vera Quorum",
+     "text": "We'll recover. Slowly, by hand. And we'll never again make these decisions at 3 a.m."
+    }
+   ],
+   "cliffhanger": [
+    {
+     "speaker": "Narrator",
+     "text": "In the gap between the two histories, something grows fat on the confusion."
+    },
+    {
+     "speaker": "???",
+     "text": "Thank you, Architect. Every split you leave open, I widen. Your {weakest} is mine now."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The Big Bottleneck no longer needs to hide. Replay this act, or face Act III: The Narrowest Point."
+    }
+   ],
+   "concepts": []
+  }
+ ]
+}

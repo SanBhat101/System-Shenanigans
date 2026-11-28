@@ -1,0 +1,105 @@
+{
+ "id": "c01_phantom_key",
+ "order": 1,
+ "title": "The Phantom API Key",
+ "tagline": "It's definitely set. I can see it right there.",
+ "reporter": "Priya, backend dev",
+ "ticket": "Payments work perfectly on my laptop. In production every checkout fails with 401 Unauthorized from the payment provider. I didn't touch the payment code!",
+ "symptom_local": "POST /checkout → 200 OK, charge created",
+ "symptom_prod": "POST /checkout → 500, provider says 401 Unauthorized",
+ "artifacts": [
+  {
+   "id": "env",
+   "name": "Environment variables",
+   "kind": "env",
+   "local": "PAYMENTS_KEY=sk_test_4f…a91\nDATABASE_URL=postgres://localhost/shop\nNODE_ENV=development",
+   "prod": "DATABASE_URL=postgres://db.internal/shop\nNODE_ENV=production\n# (no PAYMENTS_KEY)",
+   "clue": "PAYMENTS_KEY exists on the laptop and is missing from the production environment entirely."
+  },
+  {
+   "id": "dotenv",
+   "name": ".env file",
+   "kind": "file",
+   "local": "# .env (git-ignored)\nPAYMENTS_KEY=sk_test_4f…a91",
+   "prod": "ls -a /app\n.  ..  dist  node_modules  package.json\n# no .env — it's git-ignored, so the image never had it",
+   "clue": "The key only ever lived in a git-ignored .env file that loads automatically on the laptop."
+  },
+  {
+   "id": "code",
+   "name": "payments.js",
+   "kind": "file",
+   "local": "const client = new Payments(process.env.PAYMENTS_KEY)",
+   "prod": "const client = new Payments(process.env.PAYMENTS_KEY)",
+   "clue": null
+  },
+  {
+   "id": "logs",
+   "name": "Production logs",
+   "kind": "logs",
+   "local": "[info] charge ch_81… created",
+   "prod": "[warn] Payments client created with key=undefined\n[error] provider responded 401: no API key provided",
+   "clue": "The client is created with key=undefined. The code is fine; the value never arrives."
+  },
+  {
+   "id": "deploy",
+   "name": "Deploy pipeline",
+   "kind": "build",
+   "local": "npm run dev  (loads .env via dotenv)",
+   "prod": "docker build . && kubectl apply -f deploy.yaml\n# deploy.yaml env: DATABASE_URL, NODE_ENV",
+   "clue": "The deployment manifest only injects two variables."
+  },
+  {
+   "id": "network",
+   "name": "Network egress",
+   "kind": "network",
+   "local": "laptop → api.payments.example ✔",
+   "prod": "pod → api.payments.example ✔ (TLS OK, 401 response)",
+   "clue": null
+  }
+ ],
+ "causes": [
+  {
+   "id": "missing_env",
+   "text": "The secret exists only in a local .env file; production never receives it"
+  },
+  {
+   "id": "provider_down",
+   "text": "The payment provider is blocking production IPs"
+  },
+  {
+   "id": "code_bug",
+   "text": "payments.js reads the wrong variable name"
+  },
+  {
+   "id": "tls",
+   "text": "TLS handshake to the provider fails in production"
+  }
+ ],
+ "fixes": [
+  {
+   "id": "inject_secret",
+   "text": "Store the key in the platform's secret manager and inject it as an environment variable at deploy time"
+  },
+  {
+   "id": "commit_env",
+   "text": "Commit the .env file so the image includes it"
+  },
+  {
+   "id": "hardcode",
+   "text": "Hardcode the key in payments.js"
+  },
+  {
+   "id": "retry",
+   "text": "Add retries around the payment call"
+  }
+ ],
+ "solution_cause": "missing_env",
+ "solution_fix": "inject_secret",
+ "wrong_cause_quip": "The provider answered, so the network and TLS are fine. Something is missing from what you sent it.",
+ "wrong_fix_quip": "That would 'work', and your secret would now live in git history forever. Try something a security reviewer would sign off on.",
+ "explanation": "Configuration, and secrets especially, belongs in the environment, supplied per deploy from a secret store. A git-ignored .env file makes the laptop work by accident and production fail by design.",
+ "par_inspections": 3,
+ "concepts": [
+  "twelve_factor_config"
+ ]
+}

@@ -1,0 +1,9 @@
+# Local override: run the containers alongside the non-Docker dev servers,
+# which already hold 8001 and 5174.
+services:
+  backend:
+    ports: !override ["8002:8000"]
+    environment:
+      CORS_ORIGINS: http://localhost:5175
+  frontend:
+    ports: !override ["5175:5174"]

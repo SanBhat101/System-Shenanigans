@@ -1,0 +1,99 @@
+{
+ "id": "c09_vanishing_avatars",
+ "order": 9,
+ "title": "The Vanishing Avatars",
+ "tagline": "Uploaded it. Saw it. Gone by lunch.",
+ "reporter": "Jun, full-stack dev",
+ "ticket": "Users upload profile pictures. Locally they stay forever. In production they appear, then randomly 404 a few hours later, or for some users and not others. The upload code is literally three lines.",
+ "symptom_local": "Upload avatar → visible forever",
+ "symptom_prod": "Upload avatar → visible, then 404 after deploys or for some requests",
+ "artifacts": [
+  {
+   "id": "code",
+   "name": "upload.py",
+   "kind": "file",
+   "local": "path = f'/app/uploads/{user_id}.png'\nfile.save(path)",
+   "prod": "path = f'/app/uploads/{user_id}.png'\nfile.save(path)",
+   "clue": "Uploads are written to the container's local disk."
+  },
+  {
+   "id": "topology",
+   "name": "Instances",
+   "kind": "topology",
+   "local": "1 process on your laptop",
+   "prod": "3 replicas behind a load balancer, autoscaling 2–6\nreplica-b created 09:14, replica-a replaced 11:40 (deploy)",
+   "clue": "There are several replicas, and they're replaced on every deploy and scale event."
+  },
+  {
+   "id": "disk",
+   "name": "Container filesystem",
+   "kind": "file",
+   "local": "/app/uploads: 214 files (your SSD)",
+   "prod": "replica-a /app/uploads: 3 files\nreplica-b /app/uploads: 11 files\nreplica-c /app/uploads: 0 files\n# writable layer, discarded when the container is replaced",
+   "clue": "Each replica has its own, temporary copy of /app/uploads, wiped whenever the container is replaced."
+  },
+  {
+   "id": "cdn",
+   "name": "CDN cache",
+   "kind": "network",
+   "local": "n/a",
+   "prod": "HIT for 1h, then MISS → origin",
+   "clue": null
+  },
+  {
+   "id": "logs",
+   "name": "Request logs",
+   "kind": "logs",
+   "local": "GET /uploads/42.png 200",
+   "prod": "GET /uploads/42.png 200 (replica-b)\nGET /uploads/42.png 404 (replica-c)",
+   "clue": "The same file is found on one replica and missing on another."
+  }
+ ],
+ "causes": [
+  {
+   "id": "ephemeral_disk",
+   "text": "Files are saved to each container's ephemeral local disk"
+  },
+  {
+   "id": "cdn_purge",
+   "text": "The CDN is purging images"
+  },
+  {
+   "id": "db_rollback",
+   "text": "Database transactions roll back the uploads"
+  },
+  {
+   "id": "perms",
+   "text": "File permissions block reading in production"
+  }
+ ],
+ "fixes": [
+  {
+   "id": "object_store",
+   "text": "Store uploads in object storage (or a shared volume) and save only the key in the database"
+  },
+  {
+   "id": "sticky",
+   "text": "Turn on sticky sessions so users always hit the same replica"
+  },
+  {
+   "id": "one_replica",
+   "text": "Run a single replica and stop autoscaling"
+  },
+  {
+   "id": "bigger_disk",
+   "text": "Give each container a bigger disk"
+  }
+ ],
+ "solution_cause": "ephemeral_disk",
+ "solution_fix": "object_store",
+ "wrong_cause_quip": "The CDN only forgets after an hour, and then the origin is asked. The origin is the one that forgets.",
+ "wrong_fix_quip": "That pins users to a container that will still be thrown away on the next deploy.",
+ "explanation": "Containers and autoscaled instances are disposable: their local disk lives only as long as they do, and each replica has its own. Durable files belong in object storage or a shared volume, so any replica can serve them and none can lose them.",
+ "par_inspections": 3,
+ "concepts": [
+  "ephemeral_storage",
+  "object_storage",
+  "stateless_services"
+ ]
+}

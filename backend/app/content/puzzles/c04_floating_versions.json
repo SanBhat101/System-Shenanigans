@@ -1,0 +1,105 @@
+{
+ "id": "c04_floating_versions",
+ "order": 4,
+ "title": "The Floating Versions",
+ "tagline": "Same code, same commit, different behaviour.",
+ "reporter": "Aisha, data engineer",
+ "ticket": "The CSV export works locally. The freshly deployed server writes dates as '2026-11-28T00:00:00.000Z' instead of '2026-11-28' and the finance team's import broke. Same commit!",
+ "symptom_local": "export.csv → date: 2026-11-28",
+ "symptom_prod": "export.csv → date: 2026-11-28T00:00:00.000Z",
+ "artifacts": [
+  {
+   "id": "manifest",
+   "name": "requirements.txt",
+   "kind": "deps",
+   "local": "fastcsv>=2.0\nrequests>=2.31",
+   "prod": "fastcsv>=2.0\nrequests>=2.31",
+   "clue": "The dependencies are ranges, not exact versions."
+  },
+  {
+   "id": "installed",
+   "name": "Installed versions",
+   "kind": "deps",
+   "local": "fastcsv==2.3.1 (installed 8 months ago)",
+   "prod": "fastcsv==3.0.0 (installed during today's build)",
+   "clue": "Production installed a new major version released last week."
+  },
+  {
+   "id": "changelog",
+   "name": "fastcsv changelog",
+   "kind": "file",
+   "local": "3.0.0 — BREAKING: dates serialize as ISO-8601 datetimes by default",
+   "prod": "3.0.0 — BREAKING: dates serialize as ISO-8601 datetimes by default",
+   "clue": "The new major version changed how dates are written."
+  },
+  {
+   "id": "lock",
+   "name": "Lockfile",
+   "kind": "deps",
+   "local": "(none)",
+   "prod": "(none)",
+   "clue": "There's no lockfile, so every fresh install resolves the newest matching versions."
+  },
+  {
+   "id": "tz",
+   "name": "Timezone",
+   "kind": "clock",
+   "local": "TZ=Europe/Berlin",
+   "prod": "TZ=UTC",
+   "clue": null
+  },
+  {
+   "id": "code",
+   "name": "export.py",
+   "kind": "file",
+   "local": "writer.write(row)",
+   "prod": "writer.write(row)",
+   "clue": null
+  }
+ ],
+ "causes": [
+  {
+   "id": "drift",
+   "text": "Unpinned dependencies: production installed a newer, breaking library version"
+  },
+  {
+   "id": "timezone",
+   "text": "Production runs in UTC"
+  },
+  {
+   "id": "data",
+   "text": "Production data contains timestamps"
+  },
+  {
+   "id": "python",
+   "text": "Production's Python version formats dates differently"
+  }
+ ],
+ "fixes": [
+  {
+   "id": "lock",
+   "text": "Generate a lockfile with exact pinned versions (and hashes) and install from it everywhere"
+  },
+  {
+   "id": "downgrade_prod",
+   "text": "SSH in and pip install fastcsv==2.3.1 on the server"
+  },
+  {
+   "id": "format_finance",
+   "text": "Ask finance to change their importer"
+  },
+  {
+   "id": "vendor_code",
+   "text": "Copy fastcsv's source into the repo"
+  }
+ ],
+ "solution_cause": "drift",
+ "solution_fix": "lock",
+ "wrong_cause_quip": "The timezone is a nice red herring, but the format changed, not the value. Compare what got installed.",
+ "wrong_fix_quip": "That fixes one server until the next deploy. Make every install reproducible.",
+ "explanation": "Version ranges let installs drift over time. A lockfile pins exact versions so laptop, CI and production all run what you tested. Upgrade deliberately, not accidentally.",
+ "par_inspections": 3,
+ "concepts": [
+  "dependency_pinning"
+ ]
+}

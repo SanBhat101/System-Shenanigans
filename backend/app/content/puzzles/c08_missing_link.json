@@ -1,0 +1,97 @@
+{
+ "id": "c08_missing_link",
+ "order": 8,
+ "title": "The Missing Link",
+ "tagline": "Green padlock in every browser. Red errors everywhere else.",
+ "reporter": "Amara, mobile dev",
+ "ticket": "We installed the new TLS certificate. The site loads fine in Chrome on my laptop. But the Android app, our partner's server and every curl in CI now fail with certificate errors. Nothing changed in the app!",
+ "symptom_local": "Chrome → https://shop.example 🔒 valid",
+ "symptom_prod": "Android / curl / partner → 'unable to get local issuer certificate'",
+ "artifacts": [
+  {
+   "id": "chain",
+   "name": "Certificate chain served",
+   "kind": "network",
+   "local": "Chrome shows: shop.example → Intermediate R7 → Root X1 ✔",
+   "prod": "$ openssl s_client -connect shop.example:443 -showcerts\nCertificate chain\n 0 s:CN=shop.example  i:CN=Intermediate R7\n--- (only 1 certificate sent)",
+   "clue": "The server sends only the leaf certificate. The intermediate that links it to a trusted root is missing."
+  },
+  {
+   "id": "browser",
+   "name": "Why Chrome works",
+   "kind": "logs",
+   "local": "Chrome: intermediate R7 found in local cache (seen on another site) / fetched via AIA",
+   "prod": "curl, Android HTTP client, Java: no AIA fetching, no cached intermediates",
+   "clue": "Browsers quietly fill in missing intermediates. Most non-browser clients don't."
+  },
+  {
+   "id": "nginx",
+   "name": "Web server config",
+   "kind": "file",
+   "local": "ssl_certificate     /etc/ssl/shop.crt;",
+   "prod": "ssl_certificate     /etc/ssl/shop.crt;   # leaf only\n# provider also sent: fullchain.pem",
+   "clue": "The config points at the leaf certificate file instead of the full chain the provider supplied."
+  },
+  {
+   "id": "expiry",
+   "name": "Expiry dates",
+   "kind": "clock",
+   "local": "Valid until 2027-02-01",
+   "prod": "Valid until 2027-02-01",
+   "clue": null
+  },
+  {
+   "id": "app",
+   "name": "App HTTP client",
+   "kind": "file",
+   "local": "fetch('https://shop.example/api')",
+   "prod": "fetch('https://shop.example/api')",
+   "clue": null
+  }
+ ],
+ "causes": [
+  {
+   "id": "incomplete_chain",
+   "text": "The server sends the leaf certificate without its intermediate"
+  },
+  {
+   "id": "expired",
+   "text": "The certificate has expired"
+  },
+  {
+   "id": "android_bug",
+   "text": "Android's TLS stack is outdated"
+  },
+  {
+   "id": "wrong_domain",
+   "text": "The certificate is for the wrong domain"
+  }
+ ],
+ "fixes": [
+  {
+   "id": "fullchain",
+   "text": "Serve the full chain (leaf + intermediates), e.g. point ssl_certificate at fullchain.pem"
+  },
+  {
+   "id": "disable_verify",
+   "text": "Disable certificate verification in the app and CI"
+  },
+  {
+   "id": "pin_leaf",
+   "text": "Pin the leaf certificate inside the app"
+  },
+  {
+   "id": "new_cert",
+   "text": "Buy a certificate from a different authority"
+  }
+ ],
+ "solution_cause": "incomplete_chain",
+ "solution_fix": "fullchain",
+ "wrong_cause_quip": "The dates and the name are fine. Look at what the server actually sends, not what Chrome shows you.",
+ "wrong_fix_quip": "Turning off verification makes the error disappear along with all of TLS's protection. Fix the chain instead.",
+ "explanation": "Clients trust a certificate through a chain of intermediates up to a root they already know. Browsers often repair a broken chain themselves, which hides the problem on your laptop. Servers must send the full chain; check with openssl or an SSL testing tool, not a browser.",
+ "par_inspections": 3,
+ "concepts": [
+  "tls_chain"
+ ]
+}

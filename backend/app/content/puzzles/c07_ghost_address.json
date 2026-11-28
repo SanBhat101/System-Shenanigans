@@ -1,0 +1,97 @@
+{
+ "id": "c07_ghost_address",
+ "order": 7,
+ "title": "The Ghost Address",
+ "tagline": "We moved the server on Friday. Half of Europe didn't get the memo.",
+ "reporter": "Tomás, platform engineer",
+ "ticket": "We migrated the API to a new host and updated DNS. My laptop hits the new server instantly. But hours later, a lot of customers (and one of our own office networks) are still hitting the OLD server, which we already shut down.",
+ "symptom_local": "curl api.shop.example → 200 from new-host (10.4.0.7)",
+ "symptom_prod": "~40% of clients → connection refused at 203.0.113.9 (old host)",
+ "artifacts": [
+  {
+   "id": "dig",
+   "name": "DNS records",
+   "kind": "network",
+   "local": "$ dig api.shop.example\napi.shop.example. 300 IN A 198.51.100.20   (new)",
+   "prod": "$ dig @office-resolver api.shop.example\napi.shop.example. 79112 IN A 203.0.113.9   (old)\n# TTL counting down from 86400",
+   "clue": "The office resolver still holds the old record, with almost 22 hours left on its TTL."
+  },
+  {
+   "id": "zone",
+   "name": "Zone file history",
+   "kind": "file",
+   "local": "Changed Fri 17:02: A 203.0.113.9 → 198.51.100.20, TTL 86400 → 300",
+   "prod": "Before Friday: TTL 86400 (24h)\nTTL was lowered in the same change as the address",
+   "clue": "The TTL was lowered at the same moment as the switch, so resolvers that cached the old record keep it for the old 24-hour TTL."
+  },
+  {
+   "id": "app",
+   "name": "API code",
+   "kind": "file",
+   "local": "app.listen(443)",
+   "prod": "app.listen(443)",
+   "clue": null
+  },
+  {
+   "id": "oldhost",
+   "name": "Old host",
+   "kind": "topology",
+   "local": "n/a",
+   "prod": "203.0.113.9 — decommissioned Fri 17:05, port 443 closed",
+   "clue": "The old server was switched off three minutes after the DNS change, long before caches expired."
+  },
+  {
+   "id": "cdn",
+   "name": "Load balancer",
+   "kind": "network",
+   "local": "new-lb healthy ✔",
+   "prod": "new-lb healthy ✔ (receiving ~60% of usual traffic)",
+   "clue": null
+  }
+ ],
+ "causes": [
+  {
+   "id": "dns_cache",
+   "text": "Resolvers cached the old address for its original 24-hour TTL"
+  },
+  {
+   "id": "lb_broken",
+   "text": "The new load balancer is dropping requests"
+  },
+  {
+   "id": "firewall",
+   "text": "A firewall blocks Europe from the new host"
+  },
+  {
+   "id": "app_crash",
+   "text": "The API crashes under European traffic"
+  }
+ ],
+ "fixes": [
+  {
+   "id": "ttl_first",
+   "text": "Bring the old host back as a proxy until caches expire, and next time lower the TTL days before the move"
+  },
+  {
+   "id": "flush",
+   "text": "Ask every customer to flush their DNS cache"
+  },
+  {
+   "id": "restart_lb",
+   "text": "Restart the new load balancer"
+  },
+  {
+   "id": "new_domain",
+   "text": "Move the API to a brand-new domain name"
+  }
+ ],
+ "solution_cause": "dns_cache",
+ "solution_fix": "ttl_first",
+ "wrong_cause_quip": "The new host is healthy for everyone who reaches it. The question is why some people never reach it.",
+ "wrong_fix_quip": "You can't flush the internet. Caches you don't control expire when the TTL says they do.",
+ "explanation": "DNS answers are cached for their TTL. Lowering the TTL only helps after the old TTL has expired, so lower it well before a migration, keep the old address serving (or forwarding) until caches drain, and only then switch it off.",
+ "par_inspections": 3,
+ "concepts": [
+  "dns_ttl"
+ ]
+}

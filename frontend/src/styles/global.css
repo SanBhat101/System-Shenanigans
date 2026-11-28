@@ -1,0 +1,57 @@
+@import "./tokens.css";
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--ink);
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ink);
+  color: var(--star);
+  font-family: var(--font);
+  font-size: var(--t-1);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+}
+@supports (min-height: 100dvh) { body { min-height: 100dvh; } }
+#root { isolation: isolate; }
+
+h1, h2, h3 { font-family: var(--display); line-height: 1.08; margin: 0; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: break-word; }
+p { margin: 0; max-width: 68ch; text-wrap: pretty; }
+a { color: var(--order); text-underline-offset: 0.2em; }
+img, svg, canvas { max-width: 100%; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--order); outline-offset: 3px; border-radius: 4px; }
+::selection { background: rgb(255 181 71 / 0.35); color: var(--star); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+code, kbd, pre { font-family: var(--mono); }
+.page {
+  max-width: 1200px; margin: 0 auto;
+  padding: calc(var(--u) * 3) max(var(--gutter), var(--safe-r)) calc(var(--u) * 8 + var(--safe-b)) max(var(--gutter), var(--safe-l));
+}
+.muted { color: var(--dim); }
+
+/* Thin, themed scrollbars where the platform draws them. */
+* { scrollbar-width: thin; scrollbar-color: var(--ink-4) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--ink-4); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after {
+  transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important;
+}

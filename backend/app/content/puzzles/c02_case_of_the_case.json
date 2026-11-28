@@ -1,0 +1,105 @@
+{
+ "id": "c02_case_of_the_case",
+ "order": 2,
+ "title": "The Case of the Case",
+ "tagline": "Module not found? It's right there!",
+ "reporter": "Marco, frontend dev",
+ "ticket": "The app builds and runs on my Mac. The CI build on Linux fails with 'Cannot find module ./components/UserCard'. The file is literally in the repo.",
+ "symptom_local": "npm run build → ✔ built in 4.2s",
+ "symptom_prod": "CI (ubuntu) → ✖ Cannot find module './components/UserCard'",
+ "artifacts": [
+  {
+   "id": "tree",
+   "name": "File tree",
+   "kind": "file",
+   "local": "src/components/\n  userCard.tsx\n  Header.tsx",
+   "prod": "src/components/\n  userCard.tsx\n  Header.tsx",
+   "clue": "The file on disk is userCard.tsx, with a lowercase 'u'."
+  },
+  {
+   "id": "import",
+   "name": "Profile.tsx import",
+   "kind": "file",
+   "local": "import UserCard from './components/UserCard'",
+   "prod": "import UserCard from './components/UserCard'",
+   "clue": "The import asks for UserCard, with a capital 'U'."
+  },
+  {
+   "id": "fs",
+   "name": "Filesystem",
+   "kind": "env",
+   "local": "APFS (case-insensitive): UserCard == usercard == userCard",
+   "prod": "ext4 (case-sensitive): UserCard ≠ userCard",
+   "clue": "macOS's default filesystem ignores case. Linux treats different cases as different files."
+  },
+  {
+   "id": "node",
+   "name": "Node version",
+   "kind": "deps",
+   "local": "node v22.11.0",
+   "prod": "node v22.11.0",
+   "clue": null
+  },
+  {
+   "id": "git",
+   "name": "git log",
+   "kind": "logs",
+   "local": "a1f3 rename UserCard.tsx -> userCard.tsx (lint rule)",
+   "prod": "a1f3 rename UserCard.tsx -> userCard.tsx (lint rule)",
+   "clue": "Someone renamed the file to fix a lint rule; on a Mac the old import still resolved."
+  },
+  {
+   "id": "cache",
+   "name": "Build cache",
+   "kind": "build",
+   "local": "Vite cache: 112 entries",
+   "prod": "Fresh CI runner, no cache",
+   "clue": null
+  }
+ ],
+ "causes": [
+  {
+   "id": "case_fs",
+   "text": "The import's casing doesn't match the file, and only Linux's filesystem cares"
+  },
+  {
+   "id": "node_mismatch",
+   "text": "CI uses a different Node version"
+  },
+  {
+   "id": "stale_cache",
+   "text": "The CI build cache is corrupt"
+  },
+  {
+   "id": "gitignore",
+   "text": "The component is git-ignored and never pushed"
+  }
+ ],
+ "fixes": [
+  {
+   "id": "match_case",
+   "text": "Fix the import to match the filename, and enable a case-sensitive import lint rule in CI"
+  },
+  {
+   "id": "clear_cache",
+   "text": "Clear the CI cache and rerun"
+  },
+  {
+   "id": "mac_ci",
+   "text": "Switch CI runners to macOS"
+  },
+  {
+   "id": "copy_both",
+   "text": "Commit both UserCard.tsx and userCard.tsx"
+  }
+ ],
+ "solution_cause": "case_fs",
+ "solution_fix": "match_case",
+ "wrong_cause_quip": "Same Node, fresh runner, and the file is in git. What's actually different about the two machines' disks?",
+ "wrong_fix_quip": "That hides the bug instead of fixing it. Make the code correct everywhere.",
+ "explanation": "Case-insensitive filesystems (macOS, Windows defaults) silently resolve wrong-cased paths. Production Linux won't. Keep filenames and imports identical, and lint for it in CI.",
+ "par_inspections": 3,
+ "concepts": [
+  "filesystem_semantics"
+ ]
+}

@@ -1,0 +1,16 @@
+.codex { display: grid; gap: calc(var(--u) * 4); }
+.codex-head { display: grid; gap: calc(var(--u) * 1.5); }
+.codex-head h1 { font-size: var(--t-5); font-stretch: 120%; }
+.codex-progress { height: 6px; background: var(--ink-0); border-radius: 3px; overflow: hidden; max-width: 520px; }
+.codex-progress span { display: block; height: 100%; background: linear-gradient(90deg, #ff8a3d, var(--order)); border-radius: 3px; box-shadow: 0 0 10px rgb(255 181 71 / 0.6); }
+.codex-filter { max-width: 720px; flex-wrap: wrap; }
+.codex-group h2 { font-size: var(--t-2); margin-bottom: calc(var(--u) * 1.5); color: var(--order); }
+.codex-group ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: var(--u); align-items: start; }
+.codex-group li { background: var(--ink-2); border-radius: var(--r-control); overflow: hidden; box-shadow: var(--edge), var(--lift-1); }
+.codex-group li button { width: 100%; min-height: 56px; text-align: left; background: none; border: 0; padding: calc(var(--u) * 1.5) calc(var(--u) * 2); display: grid; gap: 4px; cursor: pointer; }
+@media (hover: hover) { .codex-group li:not(.locked) button:hover { background: rgb(155 140 255 / 0.06); } }
+.codex-group li button span { color: var(--dim); font-size: var(--t-0); }
+.codex-group li.locked { opacity: 0.55; background: transparent; border: 1px dashed var(--ink-4); }
+.codex-group li.locked button { cursor: default; }
+.codex-detail { padding: 0 calc(var(--u) * 2) calc(var(--u) * 1.5); display: grid; gap: var(--u); }
+.codex-detail p { font-size: var(--t-0); }
