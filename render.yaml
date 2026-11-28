@@ -4,7 +4,7 @@ services:
     name: system-shenanigans
     runtime: docker
     plan: free
-    region: oregon            # pick the region closest to your Neon project
+    region: singapore            # pick the region closest to your Neon project
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
