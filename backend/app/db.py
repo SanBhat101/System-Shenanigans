@@ -8,9 +8,9 @@ from app.config import get_settings
 
 _s = get_settings()
 engine = (
-    create_async_engine(_s.database_url, poolclass=NullPool)
+    create_async_engine(_s.database_url, poolclass=NullPool, **_s.engine_kwargs(pooled=False))
     if _s.db_nullpool
-    else create_async_engine(_s.database_url, pool_pre_ping=True)
+    else create_async_engine(_s.database_url, **_s.engine_kwargs())
 )
 SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 

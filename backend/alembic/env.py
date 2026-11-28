@@ -20,7 +20,8 @@ def do_run(connection) -> None:
 
 
 async def run_online() -> None:
-    engine = create_async_engine(get_settings().database_url)
+    s = get_settings()
+    engine = create_async_engine(s.database_url, **s.engine_kwargs(pooled=False))
     async with engine.connect() as conn:
         await conn.run_sync(do_run)
     await engine.dispose()

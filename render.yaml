@@ -1,0 +1,16 @@
+# Render Blueprint: New → Blueprint → pick this repo. The database is Neon (free, persistent).
+services:
+  - type: web
+    name: system-shenanigans
+    runtime: docker
+    plan: free
+    region: oregon            # pick the region closest to your Neon project
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false           # paste Neon's *direct* (non "-pooler") connection string
+      - key: JWT_SECRET
+        generateValue: true

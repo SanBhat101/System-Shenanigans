@@ -28,6 +28,34 @@ cd backend && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 cd frontend && npm install && npm run dev
 ```
 
+## Deploy (Render + Neon, free)
+
+A single production image (root `Dockerfile`) builds the React app and serves it from FastAPI. The API and the web app share one origin, so no CORS setup is needed, and they always ship together, which keeps the TS and Python tycoon sims in sync. Migrations run when the container starts.
+
+1. **Database:** create a free project on [Neon](https://neon.tech) in a region close to your Render region. Copy the connection string with **pooling turned off** (the host has no `-pooler`). Neon's pooler runs PgBouncer in transaction mode, which breaks asyncpg's prepared statements. `?sslmode=require` is fine: the backend converts it for asyncpg.
+2. **App:** push this repo to GitHub. In Render, choose **New → Blueprint**, pick the repo (it reads `render.yaml`), and paste the Neon string into `DATABASE_URL` when prompted. `JWT_SECRET` is generated for you.
+3. Open the `*.onrender.com` URL. `/api/health` should return `{"ok": true}`.
+
+Try the production image locally:
+
+```bash
+docker build -t shen-prod .
+docker run --rm -p 8080:8080 -e PORT=8080 -e JWT_SECRET=dev-secret-dev-secret-dev-secret \
+  -e DATABASE_URL=postgres://USER:PASS@host.containers.internal:5434/DB shen-prod
+E2E_BASE_URL=http://127.0.0.1:8080 npx playwright test   # from frontend/
+```
+
+Free-tier limits:
+- The Render web service sleeps after 15 minutes idle, and the first request after that takes about 30–60 seconds.
+- Render's free plan allows 750 instance hours a month.
+- Neon's free database holds 0.5 GB and suspends when idle; the connection pool's pre-ping handles the wake-up.
+
+To upgrade:
+- Switch the service to `plan: starter` and move migrations out of the start command into `preDeployCommand: alembic upgrade head`.
+- To use another Postgres (for example Render Postgres), change `DATABASE_URL` only.
+
+Postgres doesn't run as a container on Render because free services have no persistent disk, so data would be lost on every deploy or sleep.
+
 ## Tests
 
 ```bash
