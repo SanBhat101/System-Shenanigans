@@ -50,9 +50,8 @@
 }
 .sheet h2 { font-size: var(--t-3); }
 @media (max-width: 520px) {
-  /* Bottom sheet on phones: thumbs reach it, the keyboard pushes it up. */
-  .sheet-backdrop { place-items: end center; padding-bottom: 0; }
-  .sheet { border-radius: var(--r-panel) var(--r-panel) 0 0; padding-bottom: calc(var(--u) * 3 + var(--safe-b)); }
+  /* Phones: same centred card as desktop (a bottom-pinned sheet looked clipped against browser toolbars). */
+  .sheet { padding: calc(var(--u) * 2.5); }
 }
 
 .toast {
