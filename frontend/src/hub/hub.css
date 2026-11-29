@@ -60,6 +60,8 @@
     order: 2; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
     padding: 4px var(--gutter) calc(var(--gutter) + var(--safe-b)); margin-top: -36px; position: relative; z-index: 1;
     -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain;
+    /* .hub-overlay sets pointer-events:none (inherited); WebKit won't scroll a container that can't be hit. */
+    pointer-events: auto; touch-action: pan-x pan-y;
   }
   .bays::-webkit-scrollbar { display: none; }
   .bays li { flex: 0 0 min(82vw, 340px); scroll-snap-align: start; }
